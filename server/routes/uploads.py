@@ -6,6 +6,20 @@ from utils.structured_logger import get_server_logger, LogType
 
 router = APIRouter()
 
+
+def _public_manifest(manifest: dict) -> dict:
+    public = {}
+    for attachment_id, record in manifest.items():
+        sanitized = dict(record)
+        sanitized["ref"] = {
+            key: value
+            for key, value in (record.get("ref") or {}).items()
+            if key != "local_path"
+        }
+        public[attachment_id] = sanitized
+    return public
+
+
 @router.post("/api/uploads/{session_id}")
 async def upload_attachment(session_id: str, file: UploadFile = File(...)):
     try:
@@ -15,6 +29,8 @@ async def upload_attachment(session_id: str, file: UploadFile = File(...)):
     try:
         record = await manager.attachment_service.save_upload_file(session_id, file)
     except ValidationError as exc:
+        if exc.details.get("max_bytes") is not None:
+            raise HTTPException(status_code=413, detail="Uploaded file is too large")
         raise HTTPException(status_code=400, detail=str(exc))
     except Exception as exc:
         logger = get_server_logger()
@@ -42,4 +58,4 @@ async def list_attachments(session_id: str):
         manifest = manager.attachment_service.list_attachment_manifests(session_id)
     except ValidationError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    return {"attachments": manifest}
+    return {"attachments": _public_manifest(manifest)}

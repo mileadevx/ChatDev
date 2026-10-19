@@ -1,0 +1,7 @@
+services:
+  backend:
+    ports: !override
+      - "127.0.0.1:6400:6400"
+  frontend:
+    ports: !override
+      - "127.0.0.1:5173:5173"

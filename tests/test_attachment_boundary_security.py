@@ -53,9 +53,9 @@ def upload(client, sid, data=b"uploaded input"):
         ws.receive_json()
         response = client.post("/api/uploads/" + sid, files={"file": ("input.txt", data)})
         assert response.status_code == 200, response.text
-        manifest = client.get("/api/uploads/" + sid).json()["attachments"]
         attachment_id = response.json()["attachment_id"]
-        return attachment_id, Path(manifest[attachment_id]["ref"]["local_path"])
+    store = state.websocket_manager.attachment_service.get_attachment_store(sid)
+    return attachment_id, Path(store.list_records()[attachment_id].ref.local_path)
 
 
 def request_run(client, accept, **overrides):

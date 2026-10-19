@@ -87,8 +87,6 @@ def load_config(
     if logic_errors:
         formatted = "\n".join(f"- {err}" for err in logic_errors)
         raise DesignError(f"Workflow logical issues detected for '{config_path}':\n{formatted}")
-    else:
-        print("Workflow OK.")
 
     graph = data.get("graph") or {}
     _ensure_supported(graph)

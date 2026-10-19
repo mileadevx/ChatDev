@@ -10,6 +10,7 @@ export default defineConfig(({ mode }) => {
     plugins: [vue()],
     server: {
       host: true,
+      allowedHosts: ['u22e.tailf2c06.ts.net'],
       proxy: {
         '/api': {
           target: target,

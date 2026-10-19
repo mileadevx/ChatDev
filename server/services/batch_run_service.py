@@ -20,15 +20,28 @@ from workflow.graph import GraphExecutor
 from workflow.graph_context import GraphContext
 
 from server.services.batch_parser import BatchTask
-from server.services.workflow_storage import validate_workflow_filename
+from server.services.workflow_storage import resolve_workflow_path
 from server.settings import WARE_HOUSE_DIR, YAML_DIR
 
 
 class BatchRunService:
     """Runs batch workflows and reports progress over WebSocket."""
 
+    _active_sessions: set[str] = set()
+
     def __init__(self) -> None:
         self.logger = logging.getLogger(__name__)
+
+    @classmethod
+    def try_acquire(cls, session_id: str) -> bool:
+        if session_id in cls._active_sessions:
+            return False
+        cls._active_sessions.add(session_id)
+        return True
+
+    @classmethod
+    def release(cls, session_id: str) -> None:
+        cls._active_sessions.discard(session_id)
 
     async def run_batch(
         self,
@@ -41,124 +54,159 @@ class BatchRunService:
         file_base: str = "batch",
         log_level: Optional[LogLevel] = None,
     ) -> None:
-        batch_id = session_id
-        total = len(tasks)
+        try:
+            batch_id = session_id
+            total = len(tasks)
 
-        await websocket_manager.send_message(
-            session_id,
-            {"type": "batch_started", "data": {"batch_id": batch_id, "total": total}},
-        )
+            await websocket_manager.send_message(
+                session_id,
+                {"type": "batch_started", "data": {"batch_id": batch_id, "total": total}},
+            )
 
-        semaphore = asyncio.Semaphore(max_parallel)
-        success_count = 0
-        failure_count = 0
-        result_rows: List[Dict[str, Any]] = []
-        result_lock = asyncio.Lock()
+            semaphore = asyncio.Semaphore(max_parallel)
+            success_count = 0
+            failure_count = 0
+            result_rows: List[Dict[str, Any]] = []
+            result_lock = asyncio.Lock()
 
-        async def run_task(task: BatchTask) -> None:
-            nonlocal success_count, failure_count
-            task_id = task.task_id or str(uuid.uuid4())
-            task_dir = self._sanitize_label(f"{file_base}-{task_id}")
+            async def run_task(task: BatchTask) -> None:
+                nonlocal success_count, failure_count
+                task_id = task.task_id or str(uuid.uuid4())
+                task_dir = self._sanitize_label(f"{file_base}-{task_id}")
+
+                try:
+                    await websocket_manager.send_message(
+                        session_id,
+                        {
+                            "type": "batch_task_started",
+                            "data": {
+                                "row_index": task.row_index,
+                                "task_id": task_id,
+                                "task_dir": task_dir,
+                            },
+                        },
+                    )
+
+                    result = await asyncio.to_thread(
+                        self._run_single_task,
+                        session_id,
+                        yaml_file,
+                        task,
+                        task_dir,
+                        log_level,
+                    )
+                    success_count += 1
+                    async with result_lock:
+                        result_rows.append(
+                            {
+                                "row_index": task.row_index,
+                                "task_id": task_id,
+                                "task_dir": task_dir,
+                                "status": "success",
+                                "duration_ms": result["duration_ms"],
+                                "token_usage": result["token_usage"],
+                                "graph_output": result["graph_output"],
+                                "results": result["results"],
+                                "error": "",
+                            }
+                        )
+                    await websocket_manager.send_message(
+                        session_id,
+                        {
+                            "type": "batch_task_completed",
+                            "data": {
+                                "row_index": task.row_index,
+                                "task_id": task_id,
+                                "task_dir": task_dir,
+                                "results": result["results"],
+                                "token_usage": result["token_usage"],
+                                "duration_ms": result["duration_ms"],
+                            },
+                        },
+                    )
+                except Exception as exc:
+                    failure_count += 1
+                    async with result_lock:
+                        result_rows.append(
+                            {
+                                "row_index": task.row_index,
+                                "task_id": task_id,
+                                "task_dir": task_dir,
+                                "status": "failed",
+                                "duration_ms": None,
+                                "token_usage": None,
+                                "graph_output": "",
+                                "results": None,
+                                "error": str(exc),
+                            }
+                        )
+                    await websocket_manager.send_message(
+                        session_id,
+                        {
+                            "type": "batch_task_failed",
+                            "data": {
+                                "row_index": task.row_index,
+                                "task_id": task_id,
+                                "task_dir": task_dir,
+                                "error": str(exc),
+                            },
+                        },
+                    )
+
+            async def run_with_limit(task: BatchTask) -> None:
+                async with semaphore:
+                    await run_task(task)
+
+            pending = [asyncio.create_task(run_with_limit(task)) for task in tasks]
+            try:
+                outcomes = await asyncio.gather(*pending, return_exceptions=True)
+            except BaseException:
+                for pending_task in pending:
+                    pending_task.cancel()
+                await asyncio.gather(*pending, return_exceptions=True)
+                raise
+
+            for outcome in outcomes:
+                if isinstance(outcome, BaseException):
+                    self.logger.warning(
+                        "Batch task for session %s ended unexpectedly: %s", session_id, outcome
+                    )
+
+            self._write_batch_outputs(session_id, result_rows)
 
             await websocket_manager.send_message(
                 session_id,
                 {
-                    "type": "batch_task_started",
+                    "type": "batch_completed",
                     "data": {
-                        "row_index": task.row_index,
-                        "task_id": task_id,
-                        "task_dir": task_dir,
+                        "batch_id": batch_id,
+                        "total": total,
+                        "succeeded": success_count,
+                        "failed": failure_count,
                     },
                 },
             )
-
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            self.logger.exception("Batch run for session %s failed: %s", session_id, exc)
             try:
-                result = await asyncio.to_thread(
-                    self._run_single_task,
-                    session_id,
-                    yaml_file,
-                    task,
-                    task_dir,
-                    log_level,
-                )
-                success_count += 1
-                async with result_lock:
-                    result_rows.append(
-                        {
-                            "row_index": task.row_index,
-                            "task_id": task_id,
-                            "task_dir": task_dir,
-                            "status": "success",
-                            "duration_ms": result["duration_ms"],
-                            "token_usage": result["token_usage"],
-                            "graph_output": result["graph_output"],
-                            "results": result["results"],
-                            "error": "",
-                        }
-                    )
                 await websocket_manager.send_message(
                     session_id,
                     {
-                        "type": "batch_task_completed",
+                        "type": "batch_failed",
                         "data": {
-                            "row_index": task.row_index,
-                            "task_id": task_id,
-                            "task_dir": task_dir,
-                            "results": result["results"],
-                            "token_usage": result["token_usage"],
-                            "duration_ms": result["duration_ms"],
+                            "batch_id": session_id,
+                            "error": str(exc) or exc.__class__.__name__,
                         },
                     },
                 )
-            except Exception as exc:
-                failure_count += 1
-                async with result_lock:
-                    result_rows.append(
-                        {
-                            "row_index": task.row_index,
-                            "task_id": task_id,
-                            "task_dir": task_dir,
-                            "status": "failed",
-                            "duration_ms": None,
-                            "token_usage": None,
-                            "graph_output": "",
-                            "results": None,
-                            "error": str(exc),
-                        }
-                    )
-                await websocket_manager.send_message(
-                    session_id,
-                    {
-                        "type": "batch_task_failed",
-                        "data": {
-                            "row_index": task.row_index,
-                            "task_id": task_id,
-                            "task_dir": task_dir,
-                            "error": str(exc),
-                        },
-                    },
-                )
-
-        async def run_with_limit(task: BatchTask) -> None:
-            async with semaphore:
-                await run_task(task)
-
-        await asyncio.gather(*(run_with_limit(task) for task in tasks))
-
-        self._write_batch_outputs(session_id, result_rows)
-
-        await websocket_manager.send_message(
-            session_id,
-            {
-                "type": "batch_completed",
-                "data": {
-                    "batch_id": batch_id,
-                    "total": total,
-                    "succeeded": success_count,
-                    "failed": failure_count,
-                },
-            },
-        )
+            except Exception:
+                # The socket may already be gone; the log above is the record.
+                pass
+            raise
+        finally:
+            self.release(session_id)
 
     def _write_batch_outputs(self, session_id: str, result_rows: List[Dict[str, Any]]) -> None:
         output_root = resolve_workspace_path(WARE_HOUSE_DIR, session_directory_name(session_id))
@@ -198,6 +246,8 @@ class BatchRunService:
         task_dir: str,
         log_level: Optional[LogLevel],
     ) -> Dict[str, Any]:
+        output_root = resolve_workspace_path(WARE_HOUSE_DIR, session_directory_name(session_id))
+        attachment_paths = self._confine_attachment_paths(session_id, task.attachment_paths)
         yaml_path = self._resolve_yaml_path(yaml_file)
         design = load_config(yaml_path, vars_override=task.vars_override or None)
         if any(node.type == "human" for node in design.graph.nodes):
@@ -206,7 +256,6 @@ class BatchRunService:
                 details={"yaml_file": yaml_file},
             )
 
-        output_root = resolve_workspace_path(WARE_HOUSE_DIR, session_directory_name(session_id))
         graph_config = GraphConfig.from_definition(
             design.graph,
             name=task_dir,
@@ -224,7 +273,9 @@ class BatchRunService:
 
         start_time = time.perf_counter()
         executor = GraphExecutor(graph_context, session_id=session_id)
-        task_input = self._build_task_input(executor.attachment_store, task)
+        task_input = self._build_task_input(
+            executor.attachment_store, task.task_prompt, attachment_paths
+        )
         executor._execute(task_input)
         duration_ms = int((time.perf_counter() - start_time) * 1000)
 
@@ -236,11 +287,49 @@ class BatchRunService:
         }
 
     @staticmethod
-    def _build_task_input(attachment_store, task: BatchTask):
-        if task.attachment_paths:
+    def _build_task_input(attachment_store, task_prompt: str, attachment_paths: List[str]):
+        if attachment_paths:
             builder = TaskInputBuilder(attachment_store)
-            return builder.build_from_file_paths(task.task_prompt, task.attachment_paths)
-        return task.task_prompt
+            return builder.build_from_file_paths(task_prompt, attachment_paths)
+        return task_prompt
+
+    @staticmethod
+    def _confine_attachment_paths(session_id: str, raw_paths: List[str]) -> List[str]:
+        """Keep batch CSV attachment references inside the session workspace."""
+        if not raw_paths:
+            return []
+
+        workspace_root = resolve_workspace_path(WARE_HOUSE_DIR, session_directory_name(session_id))
+        confined: List[str] = []
+        for raw_path in raw_paths:
+            value = (raw_path or "").strip()
+            if not value or "\x00" in value:
+                raise ValidationError(
+                    "Attachment path is invalid",
+                    details={"path": str(raw_path)},
+                )
+            candidate = Path(value).expanduser()
+            if not candidate.is_absolute():
+                candidate = workspace_root / candidate
+            try:
+                resolved = candidate.resolve()
+            except (OSError, RuntimeError, ValueError) as exc:
+                raise ValidationError(
+                    "Attachment path is invalid",
+                    details={"path": value},
+                ) from exc
+            if not resolved.is_relative_to(workspace_root):
+                raise ValidationError(
+                    "Attachment path must stay inside the session workspace",
+                    details={"path": value},
+                )
+            if not resolved.is_file():
+                raise ValidationError(
+                    "Attachment not found",
+                    details={"path": value},
+                )
+            confined.append(str(resolved))
+        return confined
 
     @staticmethod
     def _sanitize_label(value: str) -> str:
@@ -249,8 +338,4 @@ class BatchRunService:
 
     @staticmethod
     def _resolve_yaml_path(yaml_filename: str) -> Path:
-        safe_name = validate_workflow_filename(yaml_filename, require_yaml_extension=True)
-        yaml_path = YAML_DIR / safe_name
-        if not yaml_path.exists():
-            raise ValidationError("YAML file not found", details={"yaml_file": safe_name})
-        return yaml_path
+        return resolve_workflow_path(yaml_filename, allowed_roots=(YAML_DIR,))

@@ -1,6 +1,7 @@
 """Utility helpers for introspecting function-calling tools."""
 
 import inspect
+import threading
 from collections import abc
 from dataclasses import dataclass
 from enum import Enum
@@ -30,69 +31,81 @@ class FunctionMetadata:
     module_name: str
 
 
+@dataclass(frozen=True)
+class _CatalogSnapshot:
+    """Immutable catalog state published by ``FunctionCatalog.refresh``."""
+
+    metadata: Dict[str, FunctionMetadata]
+    module_index: Dict[str, List[str]]
+    load_error: Exception | None
+
+
 class FunctionCatalog:
     """Inspect and cache callable metadata for tool schemas."""
 
     def __init__(self, functions_dir: str | Path = FUNCTION_CALLING_DIR) -> None:
         self._functions_dir = Path(functions_dir).resolve()
-        self._metadata: Dict[str, FunctionMetadata] = {}
+        self._snapshot = _CatalogSnapshot({}, {}, None)
         self._loaded = False
-        self._load_error: Exception | None = None
-        self._module_index: Dict[str, List[str]] = {}
+        # Serialize refreshes: sync FastAPI endpoints can call refresh() concurrently.
+        self._refresh_lock = threading.Lock()
 
     def refresh(self) -> None:
         """Reload metadata from the function directory."""
-        self._metadata.clear()
-        self._module_index = {}
-        self._load_error = None
-        manager = get_function_manager(self._functions_dir)
-        try:
-            manager.load_functions()
-        except Exception as exc:  # pragma: no cover - propagated via catalog usage
-            self._loaded = True
-            self._load_error = exc
-            return
-
-        module_index: Dict[str, List[str]] = {}
-        for name, fn in manager.list_functions().items():
+        with self._refresh_lock:
+            manager = get_function_manager(self._functions_dir)
+            metadata: Dict[str, FunctionMetadata] = {}
+            module_index: Dict[str, List[str]] = {}
+            load_error: Exception | None = None
             try:
-                metadata = _build_function_metadata(name, fn, self._functions_dir)
-                self._metadata[name] = metadata
-                module_bucket = module_index.setdefault(metadata.module_name, [])
-                module_bucket.append(name)
-            except Exception as exc:  # pragma: no cover - guarded to avoid cascading failures
-                print(f"[FunctionCatalog] Failed to load metadata for {name}: {exc}")
-        for module_name, names in module_index.items():
-            names.sort()
-        self._module_index = module_index
-        self._loaded = True
+                manager.reload_functions()
+            except Exception as exc:  # pragma: no cover - propagated via catalog usage
+                load_error = exc
+            else:
+                for name, fn in manager.list_functions().items():
+                    try:
+                        entry = _build_function_metadata(name, fn, self._functions_dir)
+                    except Exception as exc:  # pragma: no cover - guarded to avoid cascading failures
+                        print(f"[FunctionCatalog] Failed to load metadata for {name}: {exc}")
+                        continue
+                    metadata[name] = entry
+                    module_bucket = module_index.setdefault(entry.module_name, [])
+                    module_bucket.append(name)
+                for names in module_index.values():
+                    names.sort()
+
+            # Publish the fully built state in one assignment so lock-free
+            # readers see either the previous or the new complete snapshot.
+            self._snapshot = _CatalogSnapshot(metadata, module_index, load_error)
+            self._loaded = True
 
     def _ensure_loaded(self) -> None:
         if not self._loaded:
             self.refresh()
 
-    def get(self, name: str) -> FunctionMetadata | None:
+    def _current(self) -> _CatalogSnapshot:
         self._ensure_loaded()
-        return self._metadata.get(name)
+        return self._snapshot
+
+    def get(self, name: str) -> FunctionMetadata | None:
+        return self._current().metadata.get(name)
 
     def list_function_names(self) -> List[str]:
-        self._ensure_loaded()
-        return sorted(self._metadata.keys())
+        return sorted(self._current().metadata.keys())
 
     def list_metadata(self) -> Dict[str, FunctionMetadata]:
-        self._ensure_loaded()
-        return self._metadata.copy()
+        return self._current().metadata.copy()
 
     def iter_modules(self) -> List[Tuple[str, List[FunctionMetadata]]]:
         """Return functions grouped by Python file (module_name)."""
 
-        self._ensure_loaded()
+        snapshot = self._current()
         modules: List[Tuple[str, List[FunctionMetadata]]] = []
-        for module_name in sorted(self._module_index.keys()):
-            names = self._module_index.get(module_name, [])
+        for module_name in sorted(snapshot.module_index.keys()):
+            names = snapshot.module_index.get(module_name, [])
             entries: List[FunctionMetadata] = []
             for fn_name in names:
-                meta = self._metadata.get(fn_name)
+                meta = snapshot.metadata.get(fn_name)
                 if meta is not None:
                     entries.append(meta)
             modules.append((module_name, entries))
@@ -101,13 +114,11 @@ class FunctionCatalog:
     def functions_for_module(self, module_name: str) -> List[str]:
         """Return sorted function names for the given module."""
 
-        self._ensure_loaded()
-        return list(self._module_index.get(module_name, []))
+        return list(self._current().module_index.get(module_name, []))
 
     @property
     def load_error(self) -> Exception | None:
-        self._ensure_loaded()
-        return self._load_error
+        return self._current().load_error
 
 
 _catalog_registry: Dict[Path, FunctionCatalog] = {}

@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import queue
 import threading
-from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional, Sequence, Union
 
@@ -16,56 +15,30 @@ from entity.enums import LogLevel
 from entity.graph_config import GraphConfig
 from entity.messages import Message
 from runtime.bootstrap.schema import ensure_schema_registry_populated
-from runtime.sdk import OUTPUT_ROOT, run_workflow
+from runtime.sdk import OUTPUT_ROOT, _build_task_input, _normalize_session_name, run_workflow
 from server.models import WorkflowRunRequest
+from server.services.workflow_storage import resolve_workflow_path
 from server.settings import YAML_DIR
 from server.state import get_websocket_manager
-from utils.attachments import AttachmentStore
 from utils.exceptions import ValidationError, WorkflowExecutionError, SecurityError
 from utils.logger import WorkflowLogger
 from utils.structured_logger import get_server_logger, LogType
-from utils.task_input import TaskInputBuilder
-from utils.workspace_paths import resolve_workspace_path, validate_path_component
+from utils.workspace_paths import validate_path_component
 from workflow.graph import GraphExecutor
 from workflow.graph_context import GraphContext
 
 router = APIRouter()
 
 _SSE_CONTENT_TYPE = "text/event-stream"
-
-
-def _normalize_session_name(yaml_path: Path, session_name: Optional[str]) -> str:
-    if session_name and session_name.strip():
-        return validate_path_component(session_name.strip(), field="session_name")
-    timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
-    return f"sdk_{yaml_path.stem}_{timestamp}"
+_REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _resolve_yaml_path(yaml_file: Union[str, Path]) -> Path:
-    candidate = Path(yaml_file).expanduser()
-    if candidate.is_absolute():
-        return candidate
-    if candidate.exists():
-        return candidate
-    repo_root = Path(__file__).resolve().parents[2]
-    yaml_root = YAML_DIR if YAML_DIR.is_absolute() else (repo_root / YAML_DIR)
-    return (yaml_root / candidate).expanduser()
-
-
-def _build_task_input(
-    graph_context: GraphContext,
-    prompt: str,
-    attachments: Sequence[Union[str, Path]],
-) -> Union[str, list[Message]]:
-    if not attachments:
-        return prompt
-
-    attachments_dir = resolve_workspace_path(graph_context.directory, "code_workspace", "attachments")
-    attachments_dir.mkdir(parents=True, exist_ok=True)
-    store = AttachmentStore(attachments_dir)
-    builder = TaskInputBuilder(store)
-    normalized_paths = [str(Path(path).expanduser()) for path in attachments]
-    return builder.build_from_file_paths(prompt, normalized_paths)
+    return resolve_workflow_path(
+        yaml_file,
+        allowed_roots=(YAML_DIR, _REPO_ROOT / "yaml_instance"),
+        allow_paths=True,
+    )
 
 
 def _run_workflow_with_logger(
@@ -81,8 +54,6 @@ def _run_workflow_with_logger(
     ensure_schema_registry_populated()
 
     yaml_path = _resolve_yaml_path(yaml_file)
-    if not yaml_path.exists():
-        raise FileNotFoundError(f"YAML file not found: {yaml_path}")
 
     attachments = attachments or []
     if (not task_prompt or not task_prompt.strip()) and not attachments:
@@ -167,6 +138,15 @@ async def run_workflow_sync(request: WorkflowRunRequest, http_request: Request):
             detail="log_level must be one of DEBUG, INFO, WARNING, ERROR, CRITICAL",
         )
 
+    try:
+        yaml_path = _resolve_yaml_path(request.yaml_file)
+    except SecurityError as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
+    except ValidationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except (OSError, ValueError):
+        raise HTTPException(status_code=400, detail="Invalid yaml_file")
+
     accepts_stream = _SSE_CONTENT_TYPE in (http_request.headers.get("accept") or "")
     try:
         attachments = []
@@ -185,7 +165,7 @@ async def run_workflow_sync(request: WorkflowRunRequest, http_request: Request):
         try:
             result = await run_in_threadpool(
                 run_workflow,
-                request.yaml_file,
+                yaml_path,
                 task_prompt=request.task_prompt,
                 attachments=attachments,
                 session_name=request.session_name,
@@ -193,7 +173,7 @@ async def run_workflow_sync(request: WorkflowRunRequest, http_request: Request):
                 log_level=resolved_log_level,
             )
         except FileNotFoundError as exc:
-            raise HTTPException(status_code=404, detail=str(exc))
+            raise HTTPException(status_code=404, detail="Workflow YAML file not found")
         except ValidationError as exc:
             raise HTTPException(status_code=400, detail=str(exc))
         except SecurityError as exc:
@@ -234,7 +214,7 @@ async def run_workflow_sync(request: WorkflowRunRequest, http_request: Request):
                 {"yaml_file": request.yaml_file, "task_prompt": request.task_prompt},
             )
             final_message, meta = _run_workflow_with_logger(
-                yaml_file=request.yaml_file,
+                yaml_file=yaml_path,
                 task_prompt=request.task_prompt,
                 attachments=attachments,
                 session_name=request.session_name,
@@ -251,7 +231,9 @@ async def run_workflow_sync(request: WorkflowRunRequest, http_request: Request):
                     "output_dir": str(meta["output_dir"].resolve()),
                 },
             )
-        except (FileNotFoundError, ValidationError, SecurityError) as exc:
+        except FileNotFoundError:
+            enqueue("error", {"message": "Workflow YAML file not found"})
+        except (ValidationError, SecurityError) as exc:
             enqueue("error", {"message": str(exc)})
         except Exception as exc:
             logger = get_server_logger()

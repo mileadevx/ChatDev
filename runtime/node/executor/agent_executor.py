@@ -946,11 +946,11 @@ class AgentNodeExecutor(NodeExecutor):
         if result is None:
             return None
         if isinstance(result, Message):
-            return result.to_dict(include_data=False)
+            return result.to_dict(include_data=False, include_local_path=False)
         if isinstance(result, MessageBlock):
-            return result.to_dict(include_data=False)
+            return result.to_dict(include_data=False, include_local_path=False)
         if isinstance(result, AttachmentRecord):
-            return result.to_dict()
+            return result.to_dict(include_local_path=False)
         if isinstance(result, list):
             return [self._serialize_tool_result(item) for item in result]
         if isinstance(result, dict):

@@ -11,6 +11,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import UploadFile
 
 from entity.messages import MessageBlock, MessageBlockType
+from server import settings
 from utils.attachments import AttachmentStore, AttachmentRecord
 from utils.exceptions import SecurityError, ValidationError
 from utils.workspace_paths import resolve_workspace_path, session_directory_name
@@ -67,11 +68,19 @@ class AttachmentService:
         temp_dir = Path(tempfile.mkdtemp(prefix="mac_upload_"))
         temp_path = temp_dir / filename
         try:
+            total = 0
             with temp_path.open("wb") as buffer:
                 while True:
                     chunk = await upload.read(1024 * 1024)
                     if not chunk:
                         break
+                    total += len(chunk)
+                    if total > settings.MAX_UPLOAD_BYTES:
+                        raise ValidationError(
+                            f"Uploaded file exceeds {settings.MAX_UPLOAD_BYTES} bytes",
+                            field="file",
+                            details={"max_bytes": settings.MAX_UPLOAD_BYTES},
+                        )
                     buffer.write(chunk)
             store = self.get_attachment_store(session_id)
             mime_type = upload.content_type or mimetypes.guess_type(filename)[0]

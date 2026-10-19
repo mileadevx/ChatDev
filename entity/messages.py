@@ -54,17 +54,25 @@ class AttachmentRef:
     data_uri: Optional[str] = None
     metadata: Dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self, include_data: bool = True) -> Dict[str, Any]:
+    def to_dict(
+        self, include_data: bool = True, include_local_path: bool = True
+    ) -> Dict[str, Any]:
+        """Serialize the reference.
+
+        ``local_path`` is a server-side absolute path. Callers that emit
+        payloads to clients pass ``include_local_path=False``.
+        """
         payload: Dict[str, Any] = {
             "attachment_id": self.attachment_id,
             "mime_type": self.mime_type,
             "name": self.name,
             "size": self.size,
             "sha256": self.sha256,
-            "local_path": self.local_path,
             "remote_file_id": self.remote_file_id,
             "metadata": dict(self.metadata),
         }
+        if include_local_path and self.local_path:
+            payload["local_path"] = self.local_path
         if include_data and self.data_uri:
             payload["data_uri"] = self.data_uri
         elif self.data_uri and not include_data:
@@ -109,14 +117,18 @@ class MessageBlock:
     attachment: Optional[AttachmentRef] = None
     data: Dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self, include_data: bool = True) -> Dict[str, Any]:
+    def to_dict(
+        self, include_data: bool = True, include_local_path: bool = True
+    ) -> Dict[str, Any]:
         payload: Dict[str, Any] = {
             "type": self.type.value,
         }
         if self.text is not None:
             payload["text"] = self.text
         if self.attachment:
-            payload["attachment"] = self.attachment.to_dict(include_data=include_data)
+            payload["attachment"] = self.attachment.to_dict(
+                include_data=include_data, include_local_path=include_local_path
+            )
         if self.data:
             payload["data"] = self.data
         return payload
@@ -318,14 +330,21 @@ class Message:
             preserve_role=self.preserve_role,
         )
 
-    def to_dict(self, include_data: bool = True) -> Dict[str, Any]:
+    def to_dict(
+        self, include_data: bool = True, include_local_path: bool = True
+    ) -> Dict[str, Any]:
         """Return a JSON-serializable representation."""
         payload = {
             "role": self.role.value,
         }
         if isinstance(self.content, list):
             payload["content"] = [
-                block.to_dict(include_data=include_data) if isinstance(block, MessageBlock) else block for block in self.content
+                block.to_dict(
+                    include_data=include_data, include_local_path=include_local_path
+                )
+                if isinstance(block, MessageBlock)
+                else block
+                for block in self.content
             ]
         else:
             payload["content"] = self.content

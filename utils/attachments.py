@@ -24,9 +24,9 @@ class AttachmentRecord:
     description: Optional[str] = None
     extra: Dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self, include_local_path: bool = True) -> Dict[str, Any]:
         return {
-            "ref": self.ref.to_dict(),
+            "ref": self.ref.to_dict(include_local_path=include_local_path),
             "kind": self.kind.value,
             "description": self.description,
             "extra": self.extra,

@@ -555,7 +555,10 @@ class GraphExecutor:
             # Clear incoming triggers so future iterations wait for fresh signals
             node.reset_triggers()
 
-            serialized_inputs = [message.to_dict(include_data=False) for message in input_results]
+            serialized_inputs = [
+                message.to_dict(include_data=False, include_local_path=False)
+                for message in input_results
+            ]
 
             # Record node start
             self.log_manager.record_node_start(node.id, serialized_inputs, node.node_type, {
@@ -826,7 +829,12 @@ class GraphExecutor:
 
     def _serialize_output_payload(self, payload: Any) -> Any:
         if isinstance(payload, Message):
-            return {"type": "message", "payload": payload.to_dict(include_data=False)}
+            return {
+                "type": "message",
+                "payload": payload.to_dict(
+                    include_data=False, include_local_path=False
+                ),
+            }
         return {"type": "text", "payload": str(payload)}
 
     def _normalize_task_input(self, raw_input: Any) -> List[Message]:

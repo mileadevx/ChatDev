@@ -2,7 +2,7 @@
 
 import re
 from pathlib import Path
-from typing import Any, Tuple
+from typing import Any, Sequence, Tuple, Union
 
 import yaml
 
@@ -60,6 +60,59 @@ def validate_workflow_filename(filename: str, *, require_yaml_extension: bool = 
         raise ValidationError("Filename must end with .yaml or .yml", field="filename")
 
     return Path(value).name
+
+
+def resolve_workflow_path(
+    filename: Union[str, Path],
+    *,
+    allowed_roots: Sequence[Union[str, Path]],
+    allow_paths: bool = False,
+    require_yaml_extension: bool = True,
+) -> Path:
+    """Resolve a workflow YAML path confined to the allowed directories.
+
+    ``allow_paths`` accepts absolute or relative paths (used by the sync HTTP
+    route); otherwise only a bare filename is accepted. The resolved target is
+    what matters, so a symlink inside a root that points outside is rejected.
+    """
+
+    value = str(filename or "").strip()
+    if not value or "\x00" in value:
+        raise ValidationError("Filename cannot be empty", field="filename")
+
+    roots = []
+    for root in allowed_roots:
+        try:
+            roots.append(Path(root).expanduser().resolve())
+        except (OSError, RuntimeError) as exc:
+            raise ValidationError("Unable to resolve workflow directory") from exc
+
+    if not roots:
+        raise ValidationError("No workflow directories configured")
+
+    if allow_paths:
+        candidate = Path(value).expanduser()
+        if not candidate.is_absolute():
+            candidate = roots[0] / candidate
+    else:
+        safe_name = validate_workflow_filename(value, require_yaml_extension=require_yaml_extension)
+        candidate = roots[0] / safe_name
+
+    try:
+        resolved = candidate.resolve()
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise ValidationError("Invalid workflow path", details={"yaml_file": value}) from exc
+
+    if not any(resolved == root or root in resolved.parents for root in roots):
+        raise SecurityError("yaml_file must reference a workflow inside the workflow directory")
+
+    if not resolved.is_file():
+        raise ValidationError("YAML file not found", details={"yaml_file": value})
+
+    # Re-check the final component even for path-based callers so absolute
+    # requests cannot smuggle arbitrary file names through the resolver.
+    validate_workflow_filename(resolved.name, require_yaml_extension=require_yaml_extension)
+    return resolved
 
 
 def validate_workflow_content(filename: str, content: str) -> Tuple[str, Any]:

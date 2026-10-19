@@ -18,11 +18,14 @@ from server.services.attachment_service import AttachmentService
 from server.services.session_execution import SessionExecutionController
 from server.services.session_store import SessionStatus, WorkflowSessionStore
 from server.services.websocket_executor import WebSocketGraphExecutor
-from server.services.workflow_storage import validate_workflow_filename
+from server.services.workflow_storage import resolve_workflow_path
 from server.settings import WARE_HOUSE_DIR, YAML_DIR
 
 
 class WorkflowRunService:
+    _active_sessions: set[str] = set()
+    _run_generations: dict[str, int] = {}
+
     def __init__(
         self,
         session_store: WorkflowSessionStore,
@@ -33,6 +36,17 @@ class WorkflowRunService:
         self.session_controller = session_controller
         self.attachment_service = attachment_service
         self.logger = logging.getLogger(__name__)
+
+    @classmethod
+    def try_acquire(cls, session_id: str) -> bool:
+        if session_id in cls._active_sessions:
+            return False
+        cls._active_sessions.add(session_id)
+        return True
+
+    @classmethod
+    def release(cls, session_id: str) -> None:
+        cls._active_sessions.discard(session_id)
 
     def request_cancel(self, session_id: str, *, reason: Optional[str] = None) -> bool:
         session = self.session_store.get_session(session_id)
@@ -63,7 +77,15 @@ class WorkflowRunService:
         *,
         attachments: Optional[List[str]] = None,
         log_level: Optional[LogLevel] = None,
-    ) -> None:
+    ) -> bool:
+        existing = self.session_store.get_session(session_id)
+        if existing and existing.status in (SessionStatus.RUNNING, SessionStatus.WAITING_FOR_INPUT):
+            await websocket_manager.send_message(
+                session_id,
+                {"type": "error", "data": {"message": "Session is already running"}},
+            )
+            return False
+
         normalized_yaml_name = (yaml_file or "").strip()
         try:
             yaml_path = self._resolve_yaml_path(normalized_yaml_name)
@@ -77,12 +99,14 @@ class WorkflowRunService:
                 )
 
             self.attachment_service.prepare_session_workspace(session_id)
-            self.session_store.create_session(
+            session = self.session_store.create_session(
                 yaml_file=normalized_yaml_name,
                 task_prompt=task_prompt,
                 session_id=session_id,
                 attachments=attachments,
             )
+            generation = self._run_generations.get(session_id, 0) + 1
+            self._run_generations[session_id] = generation
             self.session_store.update_session_status(session_id, SessionStatus.RUNNING)
 
             await websocket_manager.send_message(
@@ -95,12 +119,15 @@ class WorkflowRunService:
 
             await self._execute_workflow_async(
                 session_id,
+                session,
+                generation,
                 yaml_path,
                 task_prompt,
                 websocket_manager,
                 attachments,
                 log_level,
             )
+            return True
         except ValidationError as exc:
             self.logger.error(str(exc))
             logger = get_server_logger()
@@ -116,6 +143,7 @@ class WorkflowRunService:
                 session_id,
                 {"type": "error", "data": {"message": str(exc)}},
             )
+            return False
         except Exception as exc:
             self.logger.error(f"Error starting workflow for session {session_id}: {exc}")
             logger = get_server_logger()
@@ -133,18 +161,23 @@ class WorkflowRunService:
                     "data": {"message": f"Failed to start workflow: {exc}"},
                 },
             )
+            return False
 
     async def _execute_workflow_async(
         self,
         session_id: str,
+        session,
+        generation: int,
         yaml_path: Path,
         task_prompt: str,
         websocket_manager,
         attachments: List[str],
         log_level: LogLevel,
     ) -> None:
-        session = self.session_store.get_session(session_id)
         cancel_event = session.cancel_event if session else None
+        if not self._is_current_run(session_id, session, generation):
+            self.logger.warning("Skipping superseded run for session %s", session_id)
+            return
         try:
             design = load_config(yaml_path)
             graph_config = GraphConfig.from_definition(
@@ -192,6 +225,9 @@ class WorkflowRunService:
                 raise WorkflowCancelledError(reason, workflow_id=graph_context.name)
 
             results = executor.get_results()
+            if not self._is_current_run(session_id, session, generation):
+                self.logger.info("Ignoring completion for superseded run of session %s", session_id)
+                return
             self.session_store.complete_session(session_id, results)
 
             await websocket_manager.send_message(
@@ -216,6 +252,11 @@ class WorkflowRunService:
             )
         except WorkflowCancelledError as exc:
             reason = str(exc)
+            if not self._is_current_run(session_id, session, generation):
+                self.logger.info(
+                    "Ignoring cancellation for superseded run of session %s", session_id
+                )
+                return
             self.session_store.update_session_status(session_id, SessionStatus.CANCELLED, error_message=reason)
             await websocket_manager.send_message(
                 session_id,
@@ -233,6 +274,11 @@ class WorkflowRunService:
                 cancellation_reason=reason,
             )
         except ValidationError as exc:
+            if not self._is_current_run(session_id, session, generation):
+                self.logger.info(
+                    "Ignoring validation error for superseded run of session %s", session_id
+                )
+                return
             self.session_store.set_session_error(session_id, str(exc))
             await websocket_manager.send_message(
                 session_id,
@@ -247,6 +293,11 @@ class WorkflowRunService:
                 validation_details=getattr(exc, "details", None),
             )
         except Exception as exc:
+            if not self._is_current_run(session_id, session, generation):
+                self.logger.info(
+                    "Ignoring execution error for superseded run of session %s", session_id
+                )
+                return
             self.session_store.set_session_error(session_id, str(exc))
             await websocket_manager.send_message(
                 session_id,
@@ -260,11 +311,17 @@ class WorkflowRunService:
                 yaml_path=str(yaml_path),
             )
         finally:
-            session_ref = self.session_store.get_session(session_id)
-            if session_ref:
-                session_ref.executor = None
-                session_ref.graph = None
-            self.session_controller.cleanup_session(session_id)
+            if self._is_current_run(session_id, session, generation):
+                session.executor = None
+                session.graph = None
+                self.session_controller.cleanup_session(session_id)
+
+    def _is_current_run(self, session_id: str, session, generation: int) -> bool:
+        return (
+            session is not None
+            and self._run_generations.get(session_id) == generation
+            and self.session_store.get_session(session_id) is session
+        )
 
     def _build_initial_task_input(
         self,
@@ -287,8 +344,4 @@ class WorkflowRunService:
     def _resolve_yaml_path(self, yaml_filename: str) -> Path:
         """Validate and resolve YAML paths inside the configured directory."""
 
-        safe_name = validate_workflow_filename(yaml_filename, require_yaml_extension=True)
-        yaml_path = YAML_DIR / safe_name
-        if not yaml_path.exists():
-            raise ValidationError("YAML file not found", details={"yaml_file": safe_name})
-        return yaml_path
+        return resolve_workflow_path(yaml_filename, allowed_roots=(YAML_DIR,))
