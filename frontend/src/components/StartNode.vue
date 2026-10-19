@@ -40,12 +40,12 @@ const shouldShowTooltip = computed(() => configStore.ENABLE_HELP_TOOLTIPS)
   align-items:center;
   gap: 10px;
   padding:6px 6px;
-  background: linear-gradient(90deg, #99ffeb, #60b7ff, #9096ff);
+  background: linear-gradient(90deg, var(--success-soft), var(--info), var(--highlight));
   background-size: 200% 100%;
   animation: gradientShift 5s ease-in-out infinite;
-  color:#1a1a1a;
+  color:var(--text-on-accent);
   border-radius:18px;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  box-shadow: 0 6px 18px rgb(var(--shadow-rgb) / 0.35);
   font-weight:600;
   font-size:13px;
   transition: opacity 0.10s ease-in-out;
@@ -54,9 +54,9 @@ const shouldShowTooltip = computed(() => configStore.ENABLE_HELP_TOOLTIPS)
   width:20px;
   height:20px;
   border-radius:50%;
-  background: #f2f2f2;
+  background: var(--surface-raised);
   opacity:0.9;
-  box-shadow: 0 2px 2px rgba(0,0,0,0.25);
+  box-shadow: 0 2px 2px rgb(var(--shadow-rgb) / 0.25);
 }
 .start-node-label{
   white-space:nowrap;
@@ -66,10 +66,10 @@ const shouldShowTooltip = computed(() => configStore.ENABLE_HELP_TOOLTIPS)
   left:21px;
   width: 10px;
   height: 10px;
-  background: linear-gradient(90deg, #99ffeb, #60b7ff, #9096ff);
+  background: linear-gradient(90deg, var(--success-soft), var(--info), var(--highlight));
   background-size: 200% 100%;
   animation: gradientShift 5s ease-in-out infinite;
-  border: 1.5px solid #1a1a1a;
+  border: 1.5px solid var(--border-strong);
   border-radius: 50%;
   transition: all 0.2s ease;
 }

@@ -30,7 +30,12 @@
     "enable_help_tooltips": "Enable help tooltips",
     "enable_help_tooltips_desc": "Show contextual help tooltips throughout the workflow interface.",
     "language": "Language / 语言",
-    "language_desc": "Choose your preferred language."
+    "language_desc": "Choose your preferred language.",
+    "theme": "Paper theme",
+    "theme_desc": "Choose the paper-matte palette used across the interface.",
+    "theme_paper": "Ivory paper",
+    "theme_parchment": "Parchment",
+    "theme_graphite": "Graphite paper"
   },
   "common": {
     "cancel": "Cancel",
@@ -124,7 +129,7 @@
     "manual_id": "Must be unique, auto-generated if column not found",
     "manual_task": "Holds user input",
     "manual_vars": "JSON object containing key-value pairs of global variables",
-    "manual_attachments": "JSON array containing absolute file paths of attachments for workflow",
+    "manual_attachments": "JSON array of attachment file paths for the workflow (must be inside the session workspace)",
     "launch": "Launch",
     "relaunch": "Relaunch"
   },

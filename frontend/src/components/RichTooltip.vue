@@ -252,11 +252,11 @@ onBeforeUnmount(() => {
   position: fixed;
   z-index: 10000;
   max-width: 320px;
-  background: rgba(26, 26, 26, 0.95);
-  color: #f2f2f2;
+  background: rgb(var(--surface-raised-rgb) / 0.95);
+  color: var(--text-strong);
   border-radius: 8px;
   padding: 12px 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 20px rgb(var(--shadow-rgb) / 0.4), 0 0 0 1px rgb(var(--ink-rgb) / 0.1);
   backdrop-filter: blur(10px);
   font-size: 13px;
   line-height: 1.5;
@@ -264,7 +264,7 @@ onBeforeUnmount(() => {
 }
 
 .tooltip-keyboard-active {
-  outline: 2px solid #60b7ff;
+  outline: 2px solid var(--info);
   outline-offset: 2px;
 }
 
@@ -276,18 +276,18 @@ onBeforeUnmount(() => {
   margin: 0 0 8px 0;
   font-size: 14px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text-strong);
 }
 
 .tooltip-description {
   margin: 0 0 8px 0;
-  color: #e0e0e0;
+  color: var(--text-strong);
 }
 
 .tooltip-examples {
   margin: 8px 0;
   padding-left: 20px;
-  color: #c0c0c0;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
@@ -298,7 +298,7 @@ onBeforeUnmount(() => {
 .tooltip-learn-more {
   display: inline-block;
   margin-top: 8px;
-  color: #60b7ff;
+  color: var(--info);
   text-decoration: none;
   font-weight: 500;
   font-size: 12px;
@@ -306,7 +306,7 @@ onBeforeUnmount(() => {
 }
 
 .tooltip-learn-more:hover {
-  color: #99ffeb;
+  color: var(--success);
   text-decoration: underline;
 }
 

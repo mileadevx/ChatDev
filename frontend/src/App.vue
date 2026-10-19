@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import Sidebar from './components/Sidebar.vue'
+import ThemeSwitcher from './components/ThemeSwitcher.vue'
 
 const route = useRoute()
 
@@ -16,6 +17,7 @@ const isHomeRoute = computed(() => route.path === '/')
     <main class="main-content">
       <router-view />
     </main>
+    <ThemeSwitcher variant="floating" />
   </div>
 </template>
 
@@ -24,6 +26,8 @@ const isHomeRoute = computed(() => route.path === '/')
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  background-color: var(--surface-base);
+  color: var(--text-strong);
 }
 
 .app-container.home-route {
@@ -35,16 +39,16 @@ const isHomeRoute = computed(() => route.path === '/')
 .main-content {
   flex: 1;
   min-height: 0;
-  background-color: white;
+  background-color: var(--surface-raised);
 }
 
 .home-route .main-content {
   overflow: hidden;
-  background-color: #1a1a1a;
+  background-color: var(--surface-base);
 }
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 </style>

@@ -5,6 +5,7 @@ import { useVueFlow } from '@vue-flow/core'
 import RichTooltip from './RichTooltip.vue'
 import { getEdgeHelp } from '../utils/helpContent.js'
 import { configStore } from '../utils/configStore.js'
+import { getThemeColor, themeVersion } from '../utils/theme.js'
 import { useI18n } from 'vue-i18n'
 
 const { findNode } = useVueFlow()
@@ -79,20 +80,30 @@ const hoverState = computed(() => {
   }
 })
 
+const themeColors = computed(() => {
+  themeVersion.value
+  return {
+    line: getThemeColor('--text-secondary', '#5b5448'),
+    muted: getThemeColor('--text-muted', '#8a8172'),
+    warning: getThemeColor('--warning', '#8f6a33'),
+    accent: getThemeColor('--accent', '#3f6f68')
+  }
+})
+
 const edgeMarkerEnd = computed(() => {
   const base = (typeof props.markerEnd === 'object' && props.markerEnd !== null)
-    ? { type: MarkerType.Arrow, width: 18, height: 18, color: '#f2f2f2', strokeWidth: 2, ...props.markerEnd }
+    ? { type: MarkerType.Arrow, width: 18, height: 18, color: themeColors.value.line, strokeWidth: 2, ...props.markerEnd }
     : props.markerEnd
 
   const { isEntry, isExit } = hoverState.value
 
   if (isEntry) {
     // warm orange marker for incoming (entry) edges
-    return { ...(typeof base === 'object' ? base : {}), color: '#ff8a00' }
+    return { ...(typeof base === 'object' ? base : {}), color: themeColors.value.warning }
   }
   if (isExit) {
     // cyan-turquoise marker for outgoing (exit) edges
-    return { ...(typeof base === 'object' ? base : {}), color: '#00b8d8' }
+    return { ...(typeof base === 'object' ? base : {}), color: themeColors.value.accent }
   }
 
   return base
@@ -100,7 +111,7 @@ const edgeMarkerEnd = computed(() => {
 
 const edgeStyle = computed(() => {
   const baseStyle = {
-    stroke: '#f2f2f2',
+    stroke: themeColors.value.line,
     strokeWidth: 1.2,
     ...props.style,
   }
@@ -130,7 +141,7 @@ const edgeStyle = computed(() => {
   if (props.data?.trigger === false) {
     return {
       ...baseStyle,
-      stroke: '#868686',
+      stroke: themeColors.value.muted,
       strokeDasharray: '5, 5',
       animation: 'none',
     }
@@ -538,11 +549,11 @@ const labelStyle = computed(() => {
     position: 'absolute',
     transform: `translate(-50%, -50%) translate(${labelX.value}px, ${labelY.value}px)`,
     pointerEvents: 'none',
-    backgroundColor: 'rgba(10, 10, 10, 0.9)',
-    color: 'rgba(240, 240, 240, 1)',
+    backgroundColor: 'var(--surface-raised)',
+    color: 'var(--text-secondary)',
     padding: '4px 6px',
     borderRadius: '3px',
-    border: '1px solid #f2f2f2',
+    border: '1px solid var(--border-strong)',
     fontSize: '12px',
     whiteSpace: 'pre-line',
     textAlign: 'center',
@@ -553,11 +564,11 @@ const labelStyle = computed(() => {
   const { isEntry, isExit } = hoverState.value
 
   if (isEntry) {
-    s.borderColor = '#ff8a00'
-    s.color = '#ffdec2'
+    s.borderColor = 'var(--warning)'
+    s.color = 'var(--warning)'
   } else if (isExit) {
-    s.borderColor = '#00b8d8'
-    s.color = '#c2f8ff'
+    s.borderColor = 'var(--accent)'
+    s.color = 'var(--accent)'
   }
 
   // Inject CSS var for animation duration
@@ -612,18 +623,18 @@ const shouldShowTooltip = computed(() => configStore.ENABLE_HELP_TOOLTIPS)
   <svg style="position: absolute; width: 0; height: 0; overflow: hidden;" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="incomingEdgeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#FFD97A" />
-        <stop offset="60%" stop-color="#FFB84D" />
-        <stop offset="100%" stop-color="#FF6A00" />
+        <stop offset="0%" style="stop-color: var(--warning); stop-opacity: 0.4" />
+        <stop offset="60%" style="stop-color: var(--warning); stop-opacity: 0.75" />
+        <stop offset="100%" style="stop-color: var(--warning)" />
       </linearGradient>
       <linearGradient id="outgoingEdgeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#00F5D4" />
-        <stop offset="60%" stop-color="#00C7E6" />
-        <stop offset="100%" stop-color="#00A0FF" />
+        <stop offset="0%" style="stop-color: var(--accent); stop-opacity: 0.4" />
+        <stop offset="60%" style="stop-color: var(--accent); stop-opacity: 0.75" />
+        <stop offset="100%" style="stop-color: var(--accent)" />
       </linearGradient>
       <filter id="incomingEdgeGlow" x="-50%" y="-50%" width="200%" height="200%">
         <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="blur"/>
-        <feFlood flood-color="#FF8A00" flood-opacity="0.65" result="color"/>
+        <feFlood :flood-color="themeColors.warning" flood-opacity="0.65" result="color"/>
         <feComposite in="color" in2="blur" operator="in" result="glow"/>
         <feMerge>
           <feMergeNode in="glow"/>
@@ -632,7 +643,7 @@ const shouldShowTooltip = computed(() => configStore.ENABLE_HELP_TOOLTIPS)
       </filter>
       <filter id="outgoingEdgeGlow" x="-50%" y="-50%" width="200%" height="200%">
         <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="blur"/>
-        <feFlood flood-color="#00B8D8" flood-opacity="0.65" result="color"/>
+        <feFlood :flood-color="themeColors.accent" flood-opacity="0.65" result="color"/>
         <feComposite in="color" in2="blur" operator="in" result="glow"/>
         <feMerge>
           <feMergeNode in="glow"/>
@@ -697,12 +708,12 @@ const shouldShowTooltip = computed(() => configStore.ENABLE_HELP_TOOLTIPS)
 
 @keyframes label-pulse {
   0%, 100% {
-    box-shadow: 0 0 1px inset rgba(255, 255, 255, 0);
-    background-color: rgba(10, 10, 10, 0.95);
+    box-shadow: 0 0 1px inset rgb(var(--ink-rgb) / 0.0);
+    background-color: rgb(var(--scrim-rgb) / 0.95);
   }
   50% {
     box-shadow: 0 0 8px inset currentColor;
-    background-color: rgba(10, 10, 10, 0.95);
+    background-color: rgb(var(--scrim-rgb) / 0.95);
   }
 }
 
@@ -716,6 +727,6 @@ const shouldShowTooltip = computed(() => configStore.ENABLE_HELP_TOOLTIPS)
 }
 
 .edge-tooltip-trigger:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgb(var(--ink-rgb) / 0.1);
 }
 </style>

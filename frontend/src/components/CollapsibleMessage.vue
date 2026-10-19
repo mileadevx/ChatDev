@@ -135,12 +135,12 @@ watch(() => props.htmlContent, () => {
 }
 
 .copy-btn {
-  background: rgba(40, 44, 52, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgb(var(--surface-raised-rgb) / 0.8);
+  border: 1px solid rgb(var(--ink-rgb) / 0.1);
   border-radius: 4px;
   padding: 4px;
   cursor: pointer;
-  color: #adb5bd;
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -148,8 +148,8 @@ watch(() => props.htmlContent, () => {
 }
 
 .copy-btn:hover {
-  background: rgba(60, 64, 72, 0.9);
-  color: #fff;
+  background: rgb(var(--surface-raised-rgb) / 0.9);
+  color: var(--text-strong);
 }
 
 
@@ -177,7 +177,7 @@ watch(() => props.htmlContent, () => {
 .toggle-btn {
   background: none;
   border: none;
-  color: #64b5f6; /* Adjust color to match theme */
+  color: var(--info); /* Adjust color to match theme */
   cursor: pointer;
   font-size: 0.9em;
   padding: 4px 8px;
@@ -187,13 +187,13 @@ watch(() => props.htmlContent, () => {
 }
 
 .toggle-btn:hover {
-  background-color: rgba(100, 181, 246, 0.1);
+  background-color: rgb(var(--info-rgb) / 0.1);
   text-decoration: underline;
 }
 
 /* Markdown Styles */
 .markdown-body {
-  color: #f2f2f2;
+  color: var(--text-strong);
   font-family: -apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif,Apple Color Emoji,Segoe UI Emoji;
   font-size: 14px;
   line-height: 1.6;
@@ -233,7 +233,7 @@ watch(() => props.htmlContent, () => {
 }
 
 .markdown-body :deep(pre) {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: rgb(var(--scrim-rgb) / 0.3);
     border-radius: 6px;
     padding: 12px;
     overflow: auto;
@@ -244,7 +244,7 @@ watch(() => props.htmlContent, () => {
     padding: 0.2em 0.4em;
     margin: 0;
     font-size: 85%;
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: rgb(var(--ink-rgb) / 0.1);
     border-radius: 4px;
     font-family: ui-monospace,SFMono-Regular,SF Mono,Menlo,Consolas,Liberation Mono,monospace;
 }
@@ -266,7 +266,7 @@ watch(() => props.htmlContent, () => {
 }
 
 .markdown-body :deep(a) {
-    color: #64b5f6;
+    color: var(--info);
     text-decoration: none;
 }
 

@@ -29,6 +29,15 @@
             <p class="setting-desc">{{ $t('settings.enable_help_tooltips_desc') }}</p>
           </div>
           <div class="settings-item">
+            <label class="setting-label">{{ $t('settings.theme') }}</label>
+            <select :value="currentTheme" class="language-select" @change="setTheme($event.target.value)">
+              <option v-for="theme in THEMES" :key="theme" :value="theme">
+                {{ $t(`settings.theme_${theme}`) }}
+              </option>
+            </select>
+            <p class="setting-desc">{{ $t('settings.theme_desc') }}</p>
+          </div>
+          <div class="settings-item">
             <label class="setting-label">{{ $t('settings.language') }}</label>
             <select v-model="localConfig.LANGUAGE" class="language-select">
               <option value="en">English</option>
@@ -49,6 +58,7 @@
 <script setup>
 import { reactive, watch } from 'vue'
 import { configStore } from '../utils/configStore.js'
+import { currentTheme, setTheme, THEMES } from '../utils/theme.js'
 import { useI18n } from 'vue-i18n'
 
 const { locale } = useI18n()
@@ -93,7 +103,7 @@ const save = () => {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgb(var(--scrim-rgb) / 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -104,13 +114,13 @@ const save = () => {
 .modal-content.settings-modal {
   width: 500px !important;
   max-width: 90vw;
-  background: #1e1e1e;
+  background: var(--surface-base);
   border-radius: 8px;
-  border: 1px solid #333;
-  color: #fff;
+  border: 1px solid var(--border-strong);
+  color: var(--text-strong);
   display: flex;
   flex-direction: column;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 4px 20px rgb(var(--shadow-rgb) / 0.5);
 }
 
 .modal-header {
@@ -118,7 +128,7 @@ const save = () => {
   justify-content: space-between;
   align-items: center;
   padding: 16px 20px;
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--border-strong);
 }
 
 .modal-header h3 {
@@ -130,7 +140,7 @@ const save = () => {
 .close-button {
   background: none;
   border: none;
-  color: #888;
+  color: var(--text-muted);
   font-size: 24px;
   cursor: pointer;
   padding: 0;
@@ -138,7 +148,7 @@ const save = () => {
 }
 
 .close-button:hover {
-  color: #fff;
+  color: var(--text-strong);
 }
 
 .modal-body {
@@ -150,7 +160,7 @@ const save = () => {
 .settings-item {
   margin-bottom: 20px;
   padding-bottom: 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgb(var(--ink-rgb) / 0.08);
 }
 
 .settings-item:last-child {
@@ -161,7 +171,7 @@ const save = () => {
 
 .setting-label {
   display: block;
-  color: #e0e0e0;
+  color: var(--text-strong);
   font-size: 15px;
   margin-bottom: 8px;
 }
@@ -169,9 +179,9 @@ const save = () => {
 .language-select {
   width: 100%;
   padding: 8px;
-  background: #2a2a2a;
-  border: 1px solid #444;
-  color: #fff;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  color: var(--text-strong);
   border-radius: 4px;
   margin-bottom: 6px;
 }
@@ -180,7 +190,7 @@ const save = () => {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #e0e0e0;
+  color: var(--text-strong);
   font-size: 15px;
   cursor: pointer;
   user-select: none;
@@ -190,13 +200,13 @@ const save = () => {
 .checkbox-label input[type="checkbox"] {
   width: 16px;
   height: 16px;
-  accent-color: #4facfe;
+  accent-color: var(--info);
   cursor: pointer;
 }
 
 .setting-desc {
   margin-left: 26px;
-  color: #8b949e;
+  color: var(--text-secondary);
   font-size: 13px;
   line-height: 1.4;
   margin-top: 0;
@@ -204,15 +214,15 @@ const save = () => {
 
 .modal-footer {
   padding: 16px 20px;
-  border-top: 1px solid #333;
+  border-top: 1px solid var(--border-strong);
   display: flex;
   justify-content: flex-end;
   gap: 12px;
 }
 
 .confirm-button {
-  background: #4facfe;
-  color: #fff;
+  background: var(--info);
+  color: var(--text-on-accent);
   border: none;
   padding: 8px 16px;
   border-radius: 4px;
@@ -221,13 +231,13 @@ const save = () => {
 }
 
 .confirm-button:hover {
-  background: #3a9cfa;
+  background: var(--info);
 }
 
 .cancel-button {
   background: transparent;
-  color: #ccc;
-  border: 1px solid #444;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-strong);
   padding: 8px 16px;
   border-radius: 4px;
   cursor: pointer;
@@ -235,9 +245,9 @@ const save = () => {
 }
 
 .cancel-button:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: #fff;
-  border-color: #666;
+  background: rgb(var(--ink-rgb) / 0.05);
+  color: var(--text-strong);
+  border-color: var(--border-strong);
 }
 
 /* Transitions */

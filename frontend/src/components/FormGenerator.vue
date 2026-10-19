@@ -2122,9 +2122,9 @@ defineExpose({
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at top, rgba(160, 196, 255, 0.18), transparent 55%),
-    radial-gradient(circle at bottom, rgba(153, 234, 249, 0.25), transparent 55%),
-    rgba(0, 0, 0, 0.6);
+  background: radial-gradient(circle at top, rgb(var(--info-rgb) / 0.18), transparent 55%),
+    radial-gradient(circle at bottom, rgb(var(--accent-rgb) / 0.25), transparent 55%),
+    rgb(var(--scrim-rgb) / 0.6);
   z-index: 1000;
   font-family: 'Inter', sans-serif;
 }
@@ -2140,10 +2140,10 @@ defineExpose({
   width: 90%;
   max-width: 900px;
   max-height: 90vh;
-  background-color: rgba(33, 33, 33, 0.92);
+  background-color: rgb(var(--surface-raised-rgb) / 0.92);
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgb(var(--ink-rgb) / 0.08);
+  box-shadow: 0 20px 40px rgb(var(--shadow-rgb) / 0.6);
   overflow: visible;
   backdrop-filter: blur(10px);
 }
@@ -2164,8 +2164,8 @@ defineExpose({
   max-height: none;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-top: 1px solid rgb(var(--ink-rgb) / 0.04);
+  border-bottom: 1px solid rgb(var(--ink-rgb) / 0.04);
   scrollbar-width: none;
 }
 
@@ -2181,14 +2181,14 @@ defineExpose({
   align-items: center;
   justify-content: center;
   font-size: 26px;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgb(var(--ink-rgb) / 0.6);
   cursor: pointer;
   transition: color 0.2s ease, transform 0.15s ease;
   padding: 14px 14px;
 }
 
 .close-button:hover {
-  color: #ffffff;
+  color: var(--text-strong);
   transform: scale(1.05);
 }
 
@@ -2196,10 +2196,10 @@ defineExpose({
   width: 100%;
   padding: 10px 12px;
   margin-bottom: 8px;
-  background-color: rgba(255, 68, 68, 0.12);
-  border: 1px solid rgba(255, 68, 68, 0.6);
+  background-color: rgb(var(--danger-rgb) / 0.12);
+  border: 1px solid rgb(var(--danger-rgb) / 0.6);
   border-radius: 10px;
-  color: #ff8888;
+  color: var(--danger);
   font-size: 13px;
 }
 
@@ -2210,7 +2210,7 @@ defineExpose({
 .form-group label {
   display: block;
   margin-bottom: 6px;
-  color: #f2f2f2;
+  color: var(--text-strong);
   font-weight: 500;
   font-size: 13px;
 }
@@ -2232,7 +2232,7 @@ defineExpose({
 }
 
 .required-asterisk {
-  color: #ff6b6b;
+  color: var(--danger);
   margin-left: 4px;
 }
 
@@ -2244,18 +2244,18 @@ defineExpose({
   height: 14px;
   margin-left: 6px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgb(var(--ink-rgb) / 0.3);
   font-size: 11px;
   line-height: 1;
   cursor: default;
-  color: rgba(242, 242, 242, 0.7);
+  color: rgb(var(--ink-rgb) / 0.7);
   background-color: transparent;
   transition: all 0.2s ease;
 }
 
 .help-icon:hover {
-  border-color: #a0c4ff;
-  color: #a0c4ff;
+  border-color: var(--info);
+  color: var(--info);
 }
 
 .form-input,
@@ -2269,9 +2269,9 @@ defineExpose({
   width: 100%;
   padding: 10px 14px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background-color: rgba(10, 10, 10, 0.6);
-  color: #f2f2f2;
+  border: 1px solid rgb(var(--ink-rgb) / 0.14);
+  background-color: rgb(var(--scrim-rgb) / 0.6);
+  color: var(--text-strong);
   font-size: 14px;
   box-sizing: border-box;
   transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
@@ -2281,9 +2281,9 @@ defineExpose({
   width: 100%;
   padding: 10px 14px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background-color: rgba(10, 10, 10, 0.6);
-  color: #f2f2f2;
+  border: 1px solid rgb(var(--ink-rgb) / 0.14);
+  background-color: rgb(var(--scrim-rgb) / 0.6);
+  color: var(--text-strong);
   font-size: 14px;
   box-sizing: border-box;
   min-height: 80px;
@@ -2293,29 +2293,29 @@ defineExpose({
 
 .form-textarea:focus {
   outline: none;
-  border-color: #a0c4ff;
-  background-color: rgba(15, 15, 15, 0.85);
-  box-shadow: 0 0 0 1px rgba(160, 196, 255, 0.5);
+  border-color: var(--info);
+  background-color: rgb(var(--scrim-rgb) / 0.85);
+  box-shadow: 0 0 0 1px rgb(var(--info-rgb) / 0.5);
 }
 
 .form-input:focus {
   outline: none;
-  border-color: #a0c4ff;
-  background-color: rgba(15, 15, 15, 0.85);
-  box-shadow: 0 0 0 1px rgba(160, 196, 255, 0.5);
+  border-color: var(--info);
+  background-color: rgb(var(--scrim-rgb) / 0.85);
+  box-shadow: 0 0 0 1px rgb(var(--info-rgb) / 0.5);
 }
 
 .form-input::placeholder {
-  color: rgba(255, 255, 255, 0.35);
+  color: rgb(var(--ink-rgb) / 0.35);
 }
 
 .form-select {
   width: 100%;
   padding: 9px 11px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background-color: rgba(10, 10, 10, 0.6);
-  color: #f2f2f2;
+  border: 1px solid rgb(var(--ink-rgb) / 0.14);
+  background-color: rgb(var(--scrim-rgb) / 0.6);
+  color: var(--text-strong);
   font-size: 13px;
   box-sizing: border-box;
   cursor: pointer;
@@ -2324,13 +2324,13 @@ defineExpose({
 
 .form-select:focus {
   outline: none;
-  border-color: #a0c4ff;
-  background-color: rgba(15, 15, 15, 0.85);
+  border-color: var(--info);
+  background-color: rgb(var(--scrim-rgb) / 0.85);
 }
 
 .form-select option {
-  background-color: #252525;
-  color: #f2f2f2;
+  background-color: var(--surface-base);
+  color: var(--text-strong);
 }
 
 .multi-select-options {
@@ -2345,17 +2345,17 @@ defineExpose({
   gap: 6px;
   padding: 6px 10px;
   border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgb(var(--ink-rgb) / 0.04);
+  border: 1px solid rgb(var(--ink-rgb) / 0.14);
   font-size: 12px;
-  color: rgba(242, 242, 242, 0.9);
+  color: rgb(var(--ink-rgb) / 0.9);
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .multi-select-option:hover {
-  background-color: rgba(255, 255, 255, 0.08);
-  border-color: rgba(160, 196, 255, 0.6);
+  background-color: rgb(var(--ink-rgb) / 0.08);
+  border-color: rgb(var(--info-rgb) / 0.6);
 }
 
 .option-label {
@@ -2377,8 +2377,8 @@ defineExpose({
   cursor: pointer;
   font-size: 14px;
   font-weight: 600;
-  color: #1a1a1a;
-  background: linear-gradient(135deg, #aaffcd, #99eaf9, #a0c4ff);
+  color: var(--text-on-accent);
+  background: linear-gradient(135deg, var(--success-soft), var(--accent-soft), var(--info));
   background-size: 200% 100%;
   animation: gradientShift 4s ease-in-out infinite;
   transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
@@ -2386,7 +2386,7 @@ defineExpose({
 
 .submit-button:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 15px rgb(var(--shadow-rgb) / 0.35);
 }
 
 .submit-button:disabled {
@@ -2398,10 +2398,10 @@ defineExpose({
 .delete-button {
   padding: 10px 18px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: linear-gradient(135deg, #e07152, #dc5d4c, #bd4a4a);
+  border: 1px solid rgb(var(--ink-rgb) / 0.14);
+  background: linear-gradient(135deg, var(--danger), var(--danger), var(--danger));
   background-size: 200% 100%;
-  color: #1a1a1a;
+  color: var(--text-on-accent);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -2411,7 +2411,7 @@ defineExpose({
 
 .delete-button:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 15px rgb(var(--shadow-rgb) / 0.35);
 }
 
 .delete-button:disabled {
@@ -2443,13 +2443,13 @@ defineExpose({
 
 .var-separator {
   font-size: 12px;
-  color: #858585;
+  color: var(--text-muted);
   margin: 0 5px;
 }
 
 .var-value {
   flex: 1;
-  color: #d2d2d2;
+  color: var(--text-strong);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2459,7 +2459,7 @@ defineExpose({
 .delete-var-button {
   background: transparent;
   border: none;
-  color: #999;
+  color: var(--text-secondary);
   font-size: 20px;
   cursor: pointer;
   padding: 0;
@@ -2474,7 +2474,7 @@ defineExpose({
 }
 
 .delete-var-button:hover {
-  color: #ff6b6b;
+  color: var(--danger);
 }
 
 /* List items styles */
@@ -2497,10 +2497,10 @@ defineExpose({
   justify-content: space-between;
   max-width: 420px;
   padding: 7px 12px;
-  background-color: rgba(90, 90, 90, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: var(--surface-strong);
+  border: 1px solid rgb(var(--ink-rgb) / 0.14);
   border-radius: 10px;
-  color: #f2f2f2;
+  color: var(--text-strong);
   cursor: pointer;
   transition: all 0.2s ease;
   font-size: 13px;
@@ -2509,8 +2509,8 @@ defineExpose({
 
 .var-item:hover,
 .list-item:hover {
-  background-color: rgba(110, 110, 110, 0.95);
-  border-color: rgba(160, 196, 255, 0.7);
+  background-color: var(--surface-strong);
+  border-color: rgb(var(--info-rgb) / 0.7);
 }
 
 .item-value {
@@ -2520,7 +2520,7 @@ defineExpose({
 .delete-item-button {
   background: transparent;
   border: none;
-  color: #999;
+  color: var(--text-secondary);
   font-size: 20px;
   cursor: pointer;
   padding: 0;
@@ -2535,7 +2535,7 @@ defineExpose({
 }
 
 .delete-item-button:hover {
-  color: #ff6b6b;
+  color: var(--danger);
 }
 
 .child-node-container {
@@ -2554,7 +2554,7 @@ defineExpose({
 .clear-child-button {
   background: transparent;
   border: none;
-  color: #999;
+  color: var(--text-secondary);
   font-size: 18px;
   cursor: pointer;
   padding: 0;
@@ -2568,7 +2568,7 @@ defineExpose({
 }
 
 .clear-child-button:hover {
-  color: #ff6b6b;
+  color: var(--danger);
 }
 
 .add-child-button,
@@ -2580,9 +2580,9 @@ defineExpose({
   gap: 8px;
   padding: 6px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background-color: rgba(255, 255, 255, 0.14);
-  color: rgba(242, 242, 242, 0.9);
+  border: 1px solid rgb(var(--ink-rgb) / 0.16);
+  background-color: rgb(var(--ink-rgb) / 0.14);
+  color: rgb(var(--ink-rgb) / 0.9);
   cursor: pointer;
   font-size: 13px;
   transition: all 0.2s ease;
@@ -2591,7 +2591,7 @@ defineExpose({
 .add-child-button:hover,
 .add-list-button:hover,
 .add-var-button:hover {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: rgb(var(--ink-rgb) / 0.08);
 }
 
 .add-child-button .plus-icon,
@@ -2612,9 +2612,9 @@ defineExpose({
 .add-child-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-  border-color: rgba(255, 255, 255, 0.1);
-  background-color: rgba(74, 74, 74, 0.8);
-  color: rgba(200, 200, 200, 0.7);
+  border-color: rgb(var(--ink-rgb) / 0.1);
+  background-color: var(--surface-strong);
+  color: rgb(var(--ink-rgb) / 0.62);
 }
 
 .child-node-list {
@@ -2628,10 +2628,10 @@ defineExpose({
   align-items: center;
   justify-content: space-between;
   padding: 9px 14px;
-  background-color: rgba(90, 90, 90, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: var(--surface-strong);
+  border: 1px solid rgb(var(--ink-rgb) / 0.14);
   border-radius: 10px;
-  color: #f2f2f2;
+  color: var(--text-strong);
   font-size: 13px;
   gap: 12px;
   cursor: pointer;
@@ -2639,8 +2639,8 @@ defineExpose({
 }
 
 .child-node-item:hover {
-  background-color: rgba(110, 110, 110, 0.95);
-  border-color: rgba(160, 196, 255, 0.7);
+  background-color: var(--surface-strong);
+  border-color: rgb(var(--info-rgb) / 0.7);
 }
 
 .child-node-name {
@@ -2661,10 +2661,10 @@ defineExpose({
 .child-node-summary {
   padding: 6px 12px;
   margin-left: 0;
-  background-color: rgba(60, 60, 60, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: var(--surface-strong);
+  border: 1px solid rgb(var(--ink-rgb) / 0.08);
   border-radius: 8px;
-  color: rgba(200, 200, 200, 0.85);
+  color: rgb(var(--ink-rgb) / 0.7);
   font-size: 12px;
   line-height: 1.4;
   word-wrap: break-word;
@@ -2684,26 +2684,26 @@ defineExpose({
 }
 
 .edit-child-button {
-  background-color: rgba(117, 117, 117, 0.95);
-  color: #f2f2f2;
+  background-color: rgb(var(--ink-rgb) / 0.55);
+  color: var(--text-strong);
 }
 
 .edit-child-button:hover {
-  background-color: rgba(136, 136, 136, 0.98);
+  background-color: rgb(var(--ink-rgb) / 0.45);
 }
 
 .delete-child-button {
-  background-color: rgba(90, 90, 90, 0.9);
-  color: #f2f2f2;
+  background-color: var(--surface-strong);
+  color: var(--text-strong);
 }
 
 .delete-child-button:hover {
-  background-color: rgba(110, 110, 110, 0.95);
+  background-color: var(--surface-strong);
 }
 
 .child-node-hint {
   padding: 6px 8px;
-  color: rgba(189, 189, 189, 0.9);
+  color: rgb(var(--ink-rgb) / 0.55);
   font-size: 12px;
 }
 
@@ -2715,7 +2715,7 @@ defineExpose({
 .advanced-toggle-button {
   background: transparent;
   border: none;
-  color: #a0c4ff;
+  color: var(--info);
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
@@ -2726,7 +2726,7 @@ defineExpose({
 }
 
 .advanced-toggle-button:hover {
-  color: #b9d0ff;
+  color: var(--info);
 }
 
 .advanced-toggle-arrow {
@@ -2740,7 +2740,7 @@ defineExpose({
 }
 
 .modal-title {
-  color: #f2f2f2;
+  color: var(--text-strong);
   margin: 0;
   font-size: 18px;
   font-weight: 600;
@@ -2766,22 +2766,22 @@ defineExpose({
 }
 
 .cancel-button {
-  background-color: rgba(90, 90, 90, 0.9);
-  color: #f2f2f2;
+  background-color: var(--surface-strong);
+  color: var(--text-strong);
 }
 
 .cancel-button:hover {
-  background-color: rgba(110, 110, 110, 0.95);
+  background-color: var(--surface-strong);
 }
 
 .confirm-button {
-  background: linear-gradient(135deg, #aaffcd, #99eaf9, #a0c4ff);
-  color: #1a1a1a;
+  background: linear-gradient(135deg, var(--success-soft), var(--accent-soft), var(--info));
+  color: var(--text-on-accent);
 }
 
 .confirm-button:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 10px rgb(var(--shadow-rgb) / 0.35);
 }
 
 @keyframes gradientShift {
@@ -2801,7 +2801,7 @@ defineExpose({
 
 .inline-separator {
   height: 3px;
-  background-color: rgba(255, 255, 255, 0.3);
+  background-color: rgb(var(--ink-rgb) / 0.3);
   margin-bottom: 16px;
   width: 100%;
 }

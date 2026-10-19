@@ -45,7 +45,7 @@ const router = useRouter()
 const { t } = useI18n()
 const workflowListRef = ref(null)
 
-const normalizeName = (name) => name?.replace?.('.yaml', '') ?? ''
+const normalizeName = (name) => name?.replace?.(/\.ya?ml$/i, '') ?? ''
 const selectedWorkflow = ref(normalizeName(route.params.name))
 const isSidebarOpen = ref(true)
 
@@ -98,8 +98,8 @@ const handleRefreshWorkflows = async () => {
   position: relative;
   display: flex;
   height: calc(100vh - 55px);
-  background-color: #1a1a1a;
-  color: #f2f2f2;
+  background-color: var(--surface-base);
+  color: var(--text-strong);
   overflow: hidden;
 }
 
@@ -112,11 +112,11 @@ const handleRefreshWorkflows = async () => {
   transform: translateX(calc(-100% + 10px));
   transition: transform 0.35s cubic-bezier(.77,.2,.05,1.0);
   z-index: 3;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  background-color: #161616;
+  border-right: 1px solid rgb(var(--ink-rgb) / 0.08);
+  background-color: var(--surface-base);
   overflow-y: auto;
   overflow-x: hidden;
-  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.35);
+  box-shadow: 4px 0 16px rgb(var(--shadow-rgb) / 0.35);
 }
 .workflow-sidebar.open {
   transform: translateX(0);
@@ -131,11 +131,11 @@ const handleRefreshWorkflows = async () => {
   width: 12px;
   height: 72px;
   padding: 12px;
-  background: linear-gradient(180deg, #252525, #1e1e1e);
-  border: 1px solid rgba(160, 196, 255, 0.3);
+  background: linear-gradient(180deg, var(--surface-base), var(--surface-base));
+  border: 1px solid rgb(var(--info-rgb) / 0.3);
   border-left: none;
   border-radius: 0 12px 12px 0;
-  color: #a0c4ff;
+  color: var(--info);
   font-size: 12px;
   cursor: pointer;
   display: flex;
@@ -146,7 +146,7 @@ const handleRefreshWorkflows = async () => {
               background 0.2s, 
               color 0.2s,
               border-color 0.2s;
-  box-shadow: 4px 0 12px rgba(0, 0, 0, 0.4);
+  box-shadow: 4px 0 12px rgb(var(--shadow-rgb) / 0.4);
 }
 
 .sidebar-toggle-btn.sidebar-open {
@@ -154,16 +154,16 @@ const handleRefreshWorkflows = async () => {
 }
 
 .sidebar-toggle-btn:hover {
-  background: linear-gradient(180deg, #333, #2a2a2a);
-  color: #c0d8ff;
-  border-color: rgba(160, 196, 255, 0.6);
-  box-shadow: 4px 0 16px rgba(160, 196, 255, 0.15);
+  background: linear-gradient(180deg, var(--surface-raised), var(--surface-raised));
+  color: var(--info);
+  border-color: rgb(var(--info-rgb) / 0.6);
+  box-shadow: 4px 0 16px rgb(var(--info-rgb) / 0.15);
 }
 
 .sidebar-toggle-btn span {
   font-weight: 700;
   line-height: 1;
-  text-shadow: 0 0 8px rgba(160, 196, 255, 0.5);
+  text-shadow: 0 0 8px rgb(var(--info-rgb) / 0.5);
 }
 
 .workflow-viewer {
@@ -186,7 +186,7 @@ const handleRefreshWorkflows = async () => {
   position: relative;
   overflow: hidden;
   background: transparent;
-  color: rgba(235, 235, 235, 0.7);
+  color: rgb(var(--ink-rgb) / 0.7);
   text-align: center;
   padding: 24px;
 }
@@ -200,9 +200,9 @@ const handleRefreshWorkflows = async () => {
   height: 500px;
   background: linear-gradient(
     90deg,
-    #aaffcd,
-    #99eaf9,
-    #a0c4ff
+    var(--success-soft),
+    var(--accent-soft),
+    var(--info)
   );
   filter: blur(120px);
   opacity: 0.15;
@@ -222,6 +222,6 @@ const handleRefreshWorkflows = async () => {
   position: relative;
   z-index: 1;
   font-size: 14px;
-  color: rgba(235, 235, 235, 0.6);
+  color: rgb(var(--ink-rgb) / 0.6);
 }
 </style>

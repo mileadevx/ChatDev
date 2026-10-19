@@ -7,7 +7,7 @@ const goToTutorial = () => {
   router.push('/tutorial')
 }
 
-const cubeColors = ['#aaffcd', '#99eaf9', '#a0c4ff']
+const cubeColors = ['var(--success)', 'var(--accent)', 'var(--info)']
 const cubes = Array.from({ length: 80 }, (_, i) => ({
   id: i,
   left: `${Math.random() * 100}%`,
@@ -69,7 +69,7 @@ const cubes = Array.from({ length: 80 }, (_, i) => ({
 .home-view {
   width: 100%;
   height: 100%;
-  background-color: #1a1a1a;
+  background-color: var(--surface-base);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -95,9 +95,9 @@ const cubes = Array.from({ length: 80 }, (_, i) => ({
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(1200px 600px at 20% 30%, rgba(170, 255, 205, 0.15), transparent 60%),
-              radial-gradient(1000px 500px at 80% 70%, rgba(160, 196, 255, 0.15), transparent 60%),
-              linear-gradient(90deg, rgba(170,255,205,0.08), rgba(153,234,249,0.08), rgba(160,196,255,0.08));
+  background: radial-gradient(1200px 600px at 20% 30%, rgb(var(--success-rgb) / 0.15), transparent 60%),
+              radial-gradient(1000px 500px at 80% 70%, rgb(var(--info-rgb) / 0.15), transparent 60%),
+              linear-gradient(90deg, rgb(var(--success-rgb) / 0.08), rgb(var(--accent-rgb) / 0.08), rgb(var(--info-rgb) / 0.08));
   filter: blur(2px);
   animation: bgFlow 18s ease-in-out infinite;
 }
@@ -221,15 +221,15 @@ const cubes = Array.from({ length: 80 }, (_, i) => ({
 }
 
 .title-line {
-  color: #f2f2f2;
+  color: var(--text-strong);
 }
 
 .title-highlight {
   background: linear-gradient(
     90deg,
-    #aaffcd,
-    #99eaf9,
-    #a0c4ff
+    var(--success-soft),
+    var(--accent-soft),
+    var(--info)
   );
   background-clip: text;
   -webkit-background-clip: text;
@@ -238,7 +238,7 @@ const cubes = Array.from({ length: 80 }, (_, i) => ({
 
 .introduction {
   font-size: 22px;
-  color: rgba(235, 235, 235, 0.6);
+  color: rgb(var(--ink-rgb) / 0.6);
   line-height: 1.5;
   max-width: 700px;
   margin: 0 auto 40px;
@@ -262,22 +262,22 @@ const cubes = Array.from({ length: 80 }, (_, i) => ({
 }
 
 .secondary-btn {
-  background-color: #2f2f2f;
-  color: #f2f2f2;
+  background-color: var(--surface-raised);
+  color: var(--text-strong);
 }
 
 .secondary-btn:hover {
-  background-color: #3a3a3a;
+  background-color: var(--surface-raised);
   transition: all 0.3s ease;
 }
 
 .get-started-btn {
-  color: #1a1a1a;
+  color: var(--text-on-accent);
   background: linear-gradient(
     90deg,
-    #aaffcd,
-    #99eaf9,
-    #a0c4ff
+    var(--success-soft),
+    var(--accent-soft),
+    var(--info)
   );
   animation: gradientShift 4s ease-in-out infinite;
   background-size: 200% 100%;
@@ -287,7 +287,7 @@ const cubes = Array.from({ length: 80 }, (_, i) => ({
 
 .get-started-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 4px 15px rgb(var(--shadow-rgb) / 0.4);
 }
 
 @keyframes gradientShift {

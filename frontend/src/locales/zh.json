@@ -8,7 +8,12 @@
     "enable_help_tooltips": "启用帮助提示",
     "enable_help_tooltips_desc": "在整个工作流界面中显示上下文帮助提示。",
     "language": "语言 / Language",
-    "language_desc": "选择您的首选语言。"
+    "language_desc": "选择您的首选语言。",
+    "theme": "纸张主题",
+    "theme_desc": "选择界面使用的哑光纸张配色。",
+    "theme_paper": "象牙纸",
+    "theme_parchment": "羊皮纸",
+    "theme_graphite": "石墨纸"
   },
   "common": {
     "cancel": "取消",
@@ -102,7 +107,7 @@
     "manual_id": "必须唯一，若未找到对应列则自动生成",
     "manual_task": "存储用户输入",
     "manual_vars": "包含全局变量键值对的 JSON 对象",
-    "manual_attachments": "包含工作流附件绝对文件路径的 JSON 数组",
+    "manual_attachments": "包含工作流附件文件路径的 JSON 数组（必须位于 Session 工作区内）",
     "launch": "启动",
     "relaunch": "重新启动"
   },

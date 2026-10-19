@@ -1,0 +1,238 @@
+/*
+ * Paper-matte themes.
+ *
+ * Three matte, paper-inspired palettes share one token contract. Every
+ * component reads these tokens instead of literal colors, so switching the
+ * theme only flips `data-theme` on <html>.
+ *
+ *   paper      warm ivory paper, graphite ink, muted teal
+ *   parchment  aged cream, sepia ink, oxblood
+ *   graphite   dark matte paper, bone ink, sage
+ */
+
+:root,
+:root[data-theme='paper'] {
+  color-scheme: light;
+
+  --surface-base: #f1ede4;
+  --surface-raised: #faf7f0;
+  --surface-raised-rgb: 250 247 240;
+  --surface-sunken: #e7e1d4;
+  --surface-tint: #ece7db;
+  --surface-strong: #ded6c6;
+  --surface-strong-rgb: 222 214 198;
+
+  --text-strong: #2d2923;
+  --text-secondary: #5b5448;
+  --text-muted: #7c7363;
+  --text-on-accent: #faf7f0;
+
+  --border: #d7cfbf;
+  --border-strong: #b9ae9b;
+
+  --accent: #3f6f68;
+  --accent-strong: #2f5852;
+  --accent-soft: #dde7e2;
+  --accent-rgb: 63 111 104;
+
+  --info: #48688c;
+  --info-soft: #dee6ee;
+  --info-rgb: 72 104 140;
+
+  --success: #53704f;
+  --success-soft: #dfe8da;
+  --success-rgb: 83 112 79;
+
+  --warning: #8f6a33;
+  --warning-soft: #f0e5d2;
+  --warning-rgb: 143 106 51;
+
+  --danger: #9a4b41;
+  --danger-soft: #f0dedb;
+  --danger-rgb: 154 75 65;
+
+  --highlight: #6c5b83;
+  --highlight-soft: #e6e0ec;
+  --highlight-rgb: 108 91 131;
+
+  --ink-rgb: 45 41 35;
+  --shadow-rgb: 74 62 45;
+  --scrim-rgb: 32 28 22;
+  --on-accent-rgb: 250 247 240;
+
+  --grain-opacity: 0.05;
+  --grain-blend: multiply;
+}
+
+:root[data-theme='parchment'] {
+  color-scheme: light;
+
+  --surface-base: #ece1c9;
+  --surface-raised: #f7efdd;
+  --surface-raised-rgb: 247 239 221;
+  --surface-sunken: #e0d2b4;
+  --surface-tint: #e6d9be;
+  --surface-strong: #dbc8a6;
+  --surface-strong-rgb: 219 200 166;
+
+  --text-strong: #3a3022;
+  --text-secondary: #6a5942;
+  --text-muted: #84704f;
+  --text-on-accent: #f7efdd;
+
+  --border: #cfbc97;
+  --border-strong: #b29c74;
+
+  --accent: #7c4a33;
+  --accent-strong: #5e3524;
+  --accent-soft: #eddbc8;
+  --accent-rgb: 124 74 51;
+
+  --info: #4f6478;
+  --info-soft: #dfe4e6;
+  --info-rgb: 79 100 120;
+
+  --success: #5c6b41;
+  --success-soft: #e3e6d4;
+  --success-rgb: 92 107 65;
+
+  --warning: #7f5626;
+  --warning-soft: #f0e2c8;
+  --warning-rgb: 150 105 46;
+
+  --danger: #94463b;
+  --danger-soft: #efd9d3;
+  --danger-rgb: 148 70 59;
+
+  --highlight: #6d5075;
+  --highlight-soft: #e8dee8;
+  --highlight-rgb: 109 80 117;
+
+  --ink-rgb: 58 48 34;
+  --shadow-rgb: 88 66 38;
+  --scrim-rgb: 36 27 16;
+  --on-accent-rgb: 247 239 221;
+
+  --grain-opacity: 0.07;
+  --grain-blend: multiply;
+}
+
+:root[data-theme='graphite'] {
+  color-scheme: dark;
+
+  --surface-base: #221f1b;
+  --surface-raised: #2b2822;
+  --surface-raised-rgb: 43 40 34;
+  --surface-sunken: #1a1815;
+  --surface-tint: #302c26;
+  --surface-strong: #38332b;
+  --surface-strong-rgb: 56 51 43;
+
+  --text-strong: #e9e2d4;
+  --text-secondary: #b7ae9f;
+  --text-muted: #8b8274;
+  --text-on-accent: #221f1b;
+
+  --border: #3f392f;
+  --border-strong: #58503f;
+
+  --accent: #a5c0b0;
+  --accent-strong: #c8dbc9;
+  --accent-soft: #34423b;
+  --accent-rgb: 165 192 176;
+
+  --info: #a6bdd2;
+  --info-soft: #2f3a42;
+  --info-rgb: 166 189 210;
+
+  --success: #aec3a2;
+  --success-soft: #333a2d;
+  --success-rgb: 174 195 162;
+
+  --warning: #d8bb8b;
+  --warning-soft: #423828;
+  --warning-rgb: 216 187 139;
+
+  --danger: #d3a094;
+  --danger-soft: #422f2b;
+  --danger-rgb: 211 160 148;
+
+  --highlight: #bcaecb;
+  --highlight-soft: #38313f;
+  --highlight-rgb: 188 174 203;
+
+  --ink-rgb: 233 226 212;
+  --shadow-rgb: 0 0 0;
+  --scrim-rgb: 0 0 0;
+  --on-accent-rgb: 34 31 27;
+
+  --grain-opacity: 0.045;
+  --grain-blend: soft-light;
+}
+
+:root {
+  --font-sans: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino,
+    Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+
+  /* Faint fiber grain. Very low opacity: it should read as paper, not noise. */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  --shadow-soft: 0 1px 2px rgb(var(--shadow-rgb) / 0.08),
+    0 10px 24px -14px rgb(var(--shadow-rgb) / 0.22);
+  --shadow-lift: 0 2px 4px rgb(var(--shadow-rgb) / 0.1),
+    0 24px 48px -24px rgb(var(--shadow-rgb) / 0.28);
+  --ring: 0 0 0 3px rgb(var(--accent-rgb) / 0.22);
+}
+
+html {
+  background-color: var(--surface-base);
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+body {
+  background-color: var(--surface-base);
+  color: var(--text-strong);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* The matte sheet: fixed fiber grain over the whole app. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background-image: var(--paper-grain);
+  background-size: 180px 180px;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text-strong);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-mono);
+}

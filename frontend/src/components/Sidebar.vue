@@ -87,7 +87,7 @@ onUnmounted(() => {
 <style scoped>
 .sidebar {
     width: 100%;
-    background-color: #1a1a1a;
+    background-color: var(--surface-base);
     padding: 0 24px 0 0;
     box-sizing: border-box;
     display: flex;
@@ -96,7 +96,7 @@ onUnmounted(() => {
     position: sticky;
     top: 0;
     z-index: 100;
-    border-bottom: 1px solid #4d4d4d;
+    border-bottom: 1px solid var(--border-strong);
     justify-content: center;
     transition: margin-top 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     margin-top: 0;
@@ -138,7 +138,7 @@ onUnmounted(() => {
 
 .sidebar-nav a {
     text-decoration: none;
-    color: #8e8e8e;
+    color: var(--text-secondary);
     font-weight: 500;
     font-size: 14px;
     font-family: 'Inter', sans-serif;
@@ -146,16 +146,16 @@ onUnmounted(() => {
 }
 
 .sidebar-nav a:hover {
-    color: #f2f2f2;
+    color: var(--text-strong);
 }
 
 .sidebar-nav a.router-link-active,
 .sidebar-nav a.active {
     background: linear-gradient(
     90deg,
-    #aaffcd,
-    #99eaf9,
-    #a0c4ff
+    var(--success-soft),
+    var(--accent-soft),
+    var(--info)
     );
     background-clip: text;
     -webkit-background-clip: text;
@@ -166,7 +166,7 @@ onUnmounted(() => {
 .settings-nav-btn {
   background: transparent;
   border: none;
-  color: #8e8e8e;
+  color: var(--text-secondary);
   cursor: pointer;
   padding: 4px;
   display: flex;
@@ -176,6 +176,6 @@ onUnmounted(() => {
 }
 
 .settings-nav-btn:hover {
-  color: #f2f2f2;
+  color: var(--text-strong);
 }
 </style>

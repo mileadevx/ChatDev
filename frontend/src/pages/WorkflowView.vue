@@ -73,7 +73,7 @@
             :hovered-node-id="hoveredNodeId"
           />
         </template>
-        <Background pattern-color="#aaa"/>
+        <Background :pattern-color="patternColor"/>
         <Controls position="bottom-right"/>
         </VueFlow>
 
@@ -341,6 +341,7 @@ import yaml from 'js-yaml'
 import { fetchYaml, fetchVueGraph, postVuegraphs, updateYaml, postYamlNameChange, postYamlCopy } from '../utils/apiFunctions'
 import { helpContent } from '../utils/helpContent.js'
 import { configStore } from '../utils/configStore.js'
+import { getThemeColor, themeVersion } from '../utils/theme.js'
 
 const shouldShowTooltip = computed(() => configStore.ENABLE_HELP_TOOLTIPS)
 
@@ -422,6 +423,17 @@ const cloneDeep = (value) => {
 const nodes = ref([])
 
 const edges = ref([])
+const patternColor = computed(() => getThemeColor('--border-strong', '#b9ae9b'))
+
+watch(themeVersion, () => {
+  const line = getThemeColor('--text-secondary', '#5b5448')
+  const muted = getThemeColor('--text-muted', '#8a8172')
+  edges.value = edges.value.map(edge => (
+    edge.markerEnd
+      ? { ...edge, markerEnd: { ...edge.markerEnd, color: edge.data?.trigger === false ? muted : line } }
+      : edge
+  ))
+})
 
 const isCreatingConnection = ref(false)
 
@@ -1089,7 +1101,9 @@ const updateNodesAndEdgesFromYaml = (preserveExistingLayout = false) => {
           width: 16,
           height: 16,
           // Set color to match with edge
-          color: (yamlEdge && yamlEdge.trigger === false) ? '#868686' : '#f2f2f2',
+          color: (yamlEdge && yamlEdge.trigger === false)
+            ? getThemeColor('--text-muted', '#8a8172')
+            : getThemeColor('--text-secondary', '#5b5448'),
           strokeWidth: 1.5,
         },
       }
@@ -1168,7 +1182,7 @@ const updateNodesAndEdgesFromYaml = (preserveExistingLayout = false) => {
           type: MarkerType.Arrow,
           width: 16,
           height: 16,
-          color: '#f2f2f2',
+          color: getThemeColor('--text-secondary', '#5b5448'),
           strokeWidth: 1.5,
         },
         animated: false
@@ -1744,7 +1758,7 @@ const goToLaunch = () => {
   if (!currentWorkflowName.value) {
     return
   }
-  const fileName = currentWorkflowName.value.endsWith('.yaml')
+  const fileName = /\.ya?ml$/i.test(currentWorkflowName.value)
     ? currentWorkflowName.value
     : `${currentWorkflowName.value}.yaml`
 
@@ -1759,7 +1773,7 @@ const goToLaunch = () => {
 // Modal functions for rename and copy workflow
 const openRenameWorkflowModal = () => {
   showMenu.value = false
-  renameWorkflowName.value = currentWorkflowName.value.replace('.yaml', '')
+  renameWorkflowName.value = currentWorkflowName.value.replace(/\.ya?ml$/i, '')
   showRenameModal.value = true
 }
 
@@ -1778,7 +1792,7 @@ const handleRenameSubmit = async () => {
 
   if (result.success) {
     // Handle VueGraph rename
-    const oldWorkflowKey = currentWorkflowName.value.replace('.yaml', '')
+    const oldWorkflowKey = currentWorkflowName.value.replace(/\.ya?ml$/i, '')
     const newWorkflowKey = newName
 
     // Save VueGraph into new workflow
@@ -1808,7 +1822,7 @@ const handleRenameSubmit = async () => {
 
     // Navigate to the renamed workflow
     const newWorkflowName = result.filename || `${newName}.yaml`
-    const workflowNameWithoutExtension = newWorkflowName.replace('.yaml', '')
+    const workflowNameWithoutExtension = newWorkflowName.replace(/\.ya?ml$/i, '')
     router.push({ path: `/workflows/${workflowNameWithoutExtension}` })
   } else {
     alert(result.error?.message || 'Failed to rename workflow')
@@ -1817,7 +1831,7 @@ const handleRenameSubmit = async () => {
 
 const openCopyWorkflowModal = () => {
   showMenu.value = false
-  copyWorkflowName.value = currentWorkflowName.value.replace('.yaml', '') + '_copy'
+  copyWorkflowName.value = currentWorkflowName.value.replace(/\.ya?ml$/i, '') + '_copy'
   showCopyModal.value = true
 }
 
@@ -1836,7 +1850,7 @@ const handleCopySubmit = async () => {
 
   if (result.success) {
     // Handle VueGraph copy
-    const sourceWorkflowKey = currentWorkflowName.value.replace('.yaml', '')
+    const sourceWorkflowKey = currentWorkflowName.value.replace(/\.ya?ml$/i, '')
     const targetWorkflowKey = newName
 
     try {
@@ -1867,7 +1881,7 @@ const handleCopySubmit = async () => {
 
     // Navigate to the copied workflow
     const newWorkflowName = result.filename || `${newName}.yaml`
-      const workflowNameWithoutExtension = newWorkflowName.replace('.yaml', '')
+      const workflowNameWithoutExtension = newWorkflowName.replace(/\.ya?ml$/i, '')
     router.push({ path: `/workflows/${workflowNameWithoutExtension}` })
   } else {
     alert(result.message || result.error?.message || 'Failed to copy workflow')
@@ -1881,8 +1895,8 @@ const handleCopySubmit = async () => {
   height: calc(100vh - 55px);
   display: flex;
   flex-direction: column;
-  background-color: #1a1a1a;
-  color: #f2f2f2;
+  background-color: var(--surface-base);
+  color: var(--text-strong);
   font-family: 'Inter', sans-serif;
   position: relative;
   overflow: hidden;
@@ -1896,9 +1910,9 @@ const handleCopySubmit = async () => {
   height: 500px;
   background: linear-gradient(
     90deg,
-    #aaffcd,
-    #99eaf9,
-    #a0c4ff
+    var(--success-soft),
+    var(--accent-soft),
+    var(--info)
   );
   filter: blur(120px);
   opacity: 0.15;
@@ -1922,8 +1936,8 @@ const handleCopySubmit = async () => {
   align-items: center;
   padding: 0 20px;
   height: 40px;
-  background-color: rgba(255, 255, 255, 0.05);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgb(var(--ink-rgb) / 0.05);
+  border-bottom: 1px solid rgb(var(--ink-rgb) / 0.1);
   backdrop-filter: blur(5px);
   flex-shrink: 0;
 }
@@ -1932,7 +1946,7 @@ const handleCopySubmit = async () => {
   padding: 8px;
   margin-right: 16px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgb(var(--ink-rgb) / 0.6);
   cursor: pointer;
   transition: color 0.2s ease;
   display: flex;
@@ -1944,7 +1958,7 @@ const handleCopySubmit = async () => {
 
 .back-button:hover {
   background: transparent;
-  color: #f2f2f2;
+  color: var(--text-strong);
   border-color: transparent;
 }
 
@@ -1955,7 +1969,7 @@ const handleCopySubmit = async () => {
 }
 
 .workflow-name {
-  color: #f2f2f2;
+  color: var(--text-strong);
   font-size: 18px;
   font-weight: 600;
   margin: 0;
@@ -1967,8 +1981,8 @@ const handleCopySubmit = async () => {
   align-items: center;
   padding: 0 20px;
   height: 50px;
-  background-color: rgba(255, 255, 255, 0.02);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgb(var(--ink-rgb) / 0.02);
+  border-top: 1px solid rgb(var(--ink-rgb) / 0.1);
   backdrop-filter: blur(5px);
   flex-shrink: 0;
   position: sticky;
@@ -1990,22 +2004,22 @@ const handleCopySubmit = async () => {
   cursor: pointer;
   font-size: 14px;
   font-family: 'Inter', sans-serif;
-  color: #8e8e8e;
+  color: var(--text-secondary);
   font-weight: 500;
   transition: color 0.2s ease;
   position: relative;
 }
 
 .tab:hover {
-  color: #f2f2f2;
+  color: var(--text-strong);
 }
 
 .tab.active {
   background: linear-gradient(
     135deg,
-    #aaffcd,
-    #99eaf9,
-    #a0c4ff
+    var(--success-soft),
+    var(--accent-soft),
+    var(--info)
   );
   background-clip: text;
   -webkit-background-clip: text;
@@ -2026,12 +2040,12 @@ const handleCopySubmit = async () => {
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  background-color: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgb(var(--ink-rgb) / 0.03);
+  border: 1px solid rgb(var(--ink-rgb) / 0.1);
   border-radius: 12px;
   cursor: pointer;
   transition: all 0.3s ease;
-  color: #f2f2f2;
+  color: var(--text-strong);
   font-size: 14px;
   position: relative;
   z-index: 1;
@@ -2047,14 +2061,14 @@ const handleCopySubmit = async () => {
   border-radius: 12px;
   cursor: pointer;
   transition: all 0.3s ease;
-  color: #1a1a1a;
+  color: var(--text-on-accent);
   font-size: 14px;
   font-weight: 600;
   background: linear-gradient(
     135deg,
-    #aaffcd,
-    #99eaf9,
-    #a0c4ff
+    var(--success-soft),
+    var(--accent-soft),
+    var(--info)
   );
   background-size: 200% 100%;
   animation: gradientShift 6s ease-in-out infinite;
@@ -2065,13 +2079,13 @@ const handleCopySubmit = async () => {
 
 .launch-button-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 15px rgb(var(--shadow-rgb) / 0.2);
   opacity: 0.9;
 }
 
 .glass-button:hover {
-  background-color: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.05);
+  background-color: rgb(var(--ink-rgb) / 0.05);
+  border-color: rgb(var(--ink-rgb) / 0.05);
 }
 
 @keyframes gradientShift {
@@ -2088,9 +2102,9 @@ const handleCopySubmit = async () => {
   padding: 2px;
   background: linear-gradient(
     135deg,
-    #aaffcd,
-    #99eaf9,
-    #a0c4ff
+    var(--success-soft),
+    var(--accent-soft),
+    var(--info)
   );
   -webkit-mask: 
      linear-gradient(#f2f2f2 0 0) content-box, 
@@ -2131,26 +2145,26 @@ const handleCopySubmit = async () => {
   border-radius: 12px;
   cursor: pointer;
   transition: all 0.2s ease;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgb(var(--ink-rgb) / 0.7);
 }
 
 .menu-dropdown {
   position: absolute;
   bottom: 100%;
   right: 0;
-  background: rgba(60, 60, 60, 0.99);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--surface-strong);
+  border: 1px solid rgb(var(--ink-rgb) / 0.1);
   border-radius: 12px;
   padding: 8px;
   min-width: 180px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 10px 30px rgb(var(--shadow-rgb) / 0.5);
   backdrop-filter: blur(10px);
   z-index: 3;
 }
 
 .menu-item {
   padding: 10px 16px;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgb(var(--ink-rgb) / 0.8);
   font-size: 14px;
   cursor: pointer;
   border-radius: 8px;
@@ -2158,8 +2172,8 @@ const handleCopySubmit = async () => {
 }
 
 .menu-item:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #f2f2f2;
+  background-color: rgb(var(--ink-rgb) / 0.1);
+  color: var(--text-strong);
 }
 
 /* Transitions */
@@ -2189,9 +2203,9 @@ const handleCopySubmit = async () => {
 
 .yaml-error {
   padding: 12px 20px;
-  background-color: rgba(255, 68, 68, 0.1);
-  border-bottom: 1px solid rgba(255, 68, 68, 0.3);
-  color: #ff8888;
+  background-color: rgb(var(--danger-rgb) / 0.1);
+  border-bottom: 1px solid rgb(var(--danger-rgb) / 0.3);
+  color: var(--danger);
   font-size: 14px;
   margin: 0;
 }
@@ -2206,7 +2220,7 @@ const handleCopySubmit = async () => {
   resize: none;
   outline: none;
   background: transparent;
-  color: #d4d4d4;
+  color: var(--text-strong);
 }
 
 .yaml-textarea::-webkit-scrollbar {
@@ -2214,13 +2228,13 @@ const handleCopySubmit = async () => {
 }
 
 .yaml-error-border {
-  border: 2px solid #ff4444 !important;
+  border: 2px solid var(--danger) !important;
 }
 
 .vueflow-container {
   height: 100%;
   width: 100%;
-  background-color: rgba(255, 255, 255, 0.03);
+  background-color: rgb(var(--ink-rgb) / 0.03);
   backdrop-filter: blur(5px);
   z-index: 1;
   position: relative;
@@ -2234,18 +2248,18 @@ const handleCopySubmit = async () => {
 .context-menu {
   position: absolute;
   min-width: 160px;
-  background: rgba(40, 40, 40, 0.98);
+  background: rgb(var(--surface-raised-rgb) / 0.98);
   border-radius: 10px;
   padding: 6px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 30px rgb(var(--shadow-rgb) / 0.6);
+  border: 1px solid rgb(var(--ink-rgb) / 0.1);
   backdrop-filter: blur(10px);
   z-index: 5;
 }
 
 .context-menu-item {
   padding: 8px 12px;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgb(var(--ink-rgb) / 0.85);
   font-size: 13px;
   border-radius: 8px;
   cursor: pointer;
@@ -2253,8 +2267,8 @@ const handleCopySubmit = async () => {
 }
 
 .context-menu-item:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #f2f2f2;
+  background-color: rgb(var(--ink-rgb) / 0.1);
+  color: var(--text-strong);
 }
 
 /* Modal Styles - Matching FormGenerator modal-content */
@@ -2264,7 +2278,7 @@ const handleCopySubmit = async () => {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: rgb(var(--scrim-rgb) / 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2278,10 +2292,10 @@ const handleCopySubmit = async () => {
   width: 90%;
   max-width: 500px;
   max-height: 90vh;
-  background-color: rgba(33, 33, 33, 0.92);
+  background-color: rgb(var(--surface-raised-rgb) / 0.92);
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgb(var(--ink-rgb) / 0.08);
+  box-shadow: 0 20px 40px rgb(var(--shadow-rgb) / 0.6);
   overflow: hidden;
   backdrop-filter: blur(10px);
 }
@@ -2293,11 +2307,11 @@ const handleCopySubmit = async () => {
   align-items: center;
   padding: 0 20px;
   background-color: transparent;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgb(var(--ink-rgb) / 0.04);
 }
 
 .modal-title {
-  color: #f2f2f2;
+  color: var(--text-strong);
   font-size: 15px;
   font-weight: 600;
   margin: 0;
@@ -2314,12 +2328,12 @@ const handleCopySubmit = async () => {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgb(var(--ink-rgb) / 0.6);
   transition: color 0.2s ease;
 }
 
 .close-button:hover {
-  color: #f2f2f2;
+  color: var(--text-strong);
 }
 
 .modal-body {
@@ -2327,8 +2341,8 @@ const handleCopySubmit = async () => {
   padding: 20px;
   max-height: none;
   overflow-y: auto;
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-top: 1px solid rgb(var(--ink-rgb) / 0.04);
+  border-bottom: 1px solid rgb(var(--ink-rgb) / 0.04);
   scrollbar-width: none;
 }
 
@@ -2342,7 +2356,7 @@ const handleCopySubmit = async () => {
 
 .form-label {
   display: block;
-  color: #f2f2f2;
+  color: var(--text-strong);
   font-size: 13px;
   font-weight: 500;
   margin-bottom: 8px;
@@ -2351,10 +2365,10 @@ const handleCopySubmit = async () => {
 .form-input {
   width: 90%;
   padding: 12px 16px;
-  background-color: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgb(var(--ink-rgb) / 0.05);
+  border: 1px solid rgb(var(--ink-rgb) / 0.1);
   border-radius: 8px;
-  color: #f2f2f2;
+  color: var(--text-strong);
   font-size: 14px;
   font-family: 'Inter', sans-serif;
   outline: none;
@@ -2362,12 +2376,12 @@ const handleCopySubmit = async () => {
 }
 
 .form-input:focus {
-  border-color: rgba(170, 255, 205, 0.5);
-  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgb(var(--success-rgb) / 0.5);
+  background-color: rgb(var(--ink-rgb) / 0.08);
 }
 
 .form-input::placeholder {
-  color: rgba(255, 255, 255, 0.4);
+  color: rgb(var(--ink-rgb) / 0.4);
 }
 
 .modal-footer {
@@ -2377,7 +2391,7 @@ const handleCopySubmit = async () => {
   gap: 12px;
   padding: 16px 20px;
   background-color: transparent;
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  border-top: 1px solid rgb(var(--ink-rgb) / 0.04);
 }
 
 .cancel-button,
@@ -2393,26 +2407,26 @@ const handleCopySubmit = async () => {
 
 .cancel-button {
   background-color: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgb(var(--ink-rgb) / 0.1);
+  color: rgb(var(--ink-rgb) / 0.7);
 }
 
 .cancel-button:hover {
-  background-color: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.2);
-  color: #f2f2f2;
+  background-color: rgb(var(--ink-rgb) / 0.05);
+  border-color: rgb(var(--ink-rgb) / 0.2);
+  color: var(--text-strong);
 }
 
 .submit-button {
-  background: linear-gradient(135deg, #aaffcd, #99eaf9, #a0c4ff);
+  background: linear-gradient(135deg, var(--success-soft), var(--accent-soft), var(--info));
   border: none;
-  color: #1a1a1a;
+  color: var(--text-on-accent);
   font-weight: 600;
 }
 
 .submit-button:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 12px rgb(var(--shadow-rgb) / 0.2);
 }
 
 .submit-button:disabled {

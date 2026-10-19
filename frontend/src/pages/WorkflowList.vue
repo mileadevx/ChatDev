@@ -152,7 +152,7 @@ onMounted(() => {
   loadWorkflows()
 })
 
-const normalizeName = (fileName) => fileName?.replace?.('.yaml', '') ?? ''
+const normalizeName = (fileName) => fileName?.replace?.(/\.ya?ml$/i, '') ?? ''
 
 const goToWorkflowView = (fileName) => {
   const workflowName = normalizeName(fileName)
@@ -192,7 +192,7 @@ const handleFormGeneratorSubmit = async (payload) => {
     return
   }
 
-  const fileName = graphId.endsWith('.yaml') ? graphId : `${graphId}.yaml`
+  const fileName = /\.ya?ml$/i.test(graphId) ? graphId : `${graphId}.yaml`
   goToWorkflowView(fileName)
 }
 </script>
@@ -201,11 +201,11 @@ const handleFormGeneratorSubmit = async (payload) => {
 .workflow-list {
   width: 100%;
   height: 100%;
-  background-color: #1a1a1a; /* Match HomeView background */
+  background-color: var(--surface-base); /* Match HomeView background */
   padding: 10px;
   box-sizing: border-box;
   font-family: 'Inter', sans-serif;
-  color: #f2f2f2;
+  color: var(--text-strong);
   position: relative;
   overflow-y: auto;
   overflow-x: hidden;
@@ -224,9 +224,9 @@ const handleFormGeneratorSubmit = async (payload) => {
   height: 500px;
   background: linear-gradient(
     90deg,
-    #aaffcd,
-    #99eaf9,
-    #a0c4ff
+    var(--success-soft),
+    var(--accent-soft),
+    var(--info)
   );
   filter: blur(120px);
   opacity: 0.15;
@@ -256,8 +256,8 @@ const handleFormGeneratorSubmit = async (payload) => {
 .search-container {
   display: flex;
   align-items: center;
-  background-color: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgb(var(--ink-rgb) / 0.05);
+  border: 1px solid rgb(var(--ink-rgb) / 0.1);
   border-radius: 15px;
   padding: 10px 12px;
   width: 80px;
@@ -267,10 +267,10 @@ const handleFormGeneratorSubmit = async (payload) => {
 }
 
 .search-container:hover {
-  background-color: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
+  background-color: rgb(var(--ink-rgb) / 0.08);
+  border-color: rgb(var(--ink-rgb) / 0.2);
   width: 160px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 15px rgb(var(--shadow-rgb) / 0.1);
 }
 
 .search-icon {
@@ -278,18 +278,18 @@ const handleFormGeneratorSubmit = async (payload) => {
   align-items: center;
   justify-content: center;
   margin-right: 12px;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgb(var(--ink-rgb) / 0.4);
   transition: color 0.3s ease;
 }
 
 .search-container:focus-within .search-icon {
-  color: #a0c4ff;
+  color: var(--info);
 }
 
 .search-input {
   background: transparent;
   border: none;
-  color: #f2f2f2;
+  color: var(--text-strong);
   font-size: 14px;
   font-weight: 500;
   width: 100%;
@@ -298,7 +298,7 @@ const handleFormGeneratorSubmit = async (payload) => {
 }
 
 .search-input::placeholder {
-  color: rgba(235, 235, 235, 0.3);
+  color: rgb(var(--ink-rgb) / 0.3);
 }
 
 /* Styled Add Button - Matching HomeView aesthetic */
@@ -315,25 +315,25 @@ const handleFormGeneratorSubmit = async (payload) => {
   cursor: pointer;
   transition: all 0.3s ease;
   text-decoration: none;
-  color: #1a1a1a;
+  color: var(--text-on-accent);
   
   /* Pastel Rainbow Gradient from HomeView */
   background: linear-gradient(
     90deg,
-    #aaffcd,
-    #99eaf9,
-    #a0c4ff
+    var(--success-soft),
+    var(--accent-soft),
+    var(--info)
   );
   background-size: 200% 100%;
   animation: gradientShift 4s ease-in-out infinite;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 15px rgb(var(--shadow-rgb) / 0.2);
   position: relative;
   overflow: hidden;
 }
 
 .create-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 6px 20px rgb(var(--shadow-rgb) / 0.3);
 }
 
 @keyframes gradientShift {
@@ -392,8 +392,8 @@ const handleFormGeneratorSubmit = async (payload) => {
   display: flex;
   align-items: center;
   padding: 10px 12px;
-  background-color: rgba(255, 255, 255, 0.03); /* Transparent card */
-  border: 1px solid rgba(255, 255, 255, 0.1); /* Thin border */
+  background-color: rgb(var(--ink-rgb) / 0.03); /* Transparent card */
+  border: 1px solid rgb(var(--ink-rgb) / 0.1); /* Thin border */
   border-radius: 16px;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -404,18 +404,18 @@ const handleFormGeneratorSubmit = async (payload) => {
 }
 
 .file-item:hover {
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: rgb(var(--ink-rgb) / 0.05);
   transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: rgb(var(--ink-rgb) / 0.2);
 }
 
 .file-item.active {
-  border-color: rgba(160, 196, 255, 0.5);
-  box-shadow: 0 0 0 1px rgba(160, 196, 255, 0.35);
+  border-color: rgb(var(--info-rgb) / 0.5);
+  box-shadow: 0 0 0 1px rgb(var(--info-rgb) / 0.35);
 }
 
 .file-item.active .file-arrow {
-  color: #a0c4ff;
+  color: var(--info);
 }
 
 .file-item::before {
@@ -427,9 +427,9 @@ const handleFormGeneratorSubmit = async (payload) => {
   padding: 2px;
   background: linear-gradient(
     90deg,
-    #aaffcd,
-    #99eaf9,
-    #a0c4ff
+    var(--success-soft),
+    var(--accent-soft),
+    var(--info)
   );
   -webkit-mask: 
      linear-gradient(#fff 0 0) content-box, 
@@ -459,18 +459,18 @@ const handleFormGeneratorSubmit = async (payload) => {
 .file-name {
   font-size: 13px;
   font-weight: 600;
-  color: #f2f2f2;
+  color: var(--text-strong);
   margin-bottom: 4px;
 }
 
 .file-description {
-  color: rgba(235, 235, 235, 0.6);
+  color: rgb(var(--ink-rgb) / 0.6);
   font-size: 12px;
   line-height: 1.4;
 }
 
 .file-arrow {
-  color: rgba(235, 235, 235, 0.3);
+  color: rgb(var(--ink-rgb) / 0.3);
   font-size: 20px;
   font-weight: 300;
   transition: transform 0.3s ease, color 0.3s ease;
@@ -478,7 +478,7 @@ const handleFormGeneratorSubmit = async (payload) => {
 }
 
 .file-item:hover .file-arrow {
-  color: #a0c4ff;
+  color: var(--info);
   transform: translateX(4px);
 }
 
@@ -489,14 +489,14 @@ const handleFormGeneratorSubmit = async (payload) => {
   align-items: center;
   justify-content: center;
   padding: 80px 20px;
-  color: rgba(235, 235, 235, 0.6);
+  color: rgb(var(--ink-rgb) / 0.6);
 }
 
 .spinner {
   width: 40px;
   height: 40px;
-  border: 3px solid rgba(255, 255, 255, 0.1);
-  border-top-color: #a0c4ff;
+  border: 3px solid rgb(var(--ink-rgb) / 0.1);
+  border-top-color: var(--info);
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: 20px;
@@ -514,8 +514,8 @@ const handleFormGeneratorSubmit = async (payload) => {
 .retry-button {
   margin-top: 16px;
   padding: 10px 24px;
-  background-color: #3a3a3a;
-  color: #f2f2f2;
+  background-color: var(--surface-raised);
+  color: var(--text-strong);
   border: none;
   border-radius: 50px;
   cursor: pointer;
@@ -524,6 +524,6 @@ const handleFormGeneratorSubmit = async (payload) => {
 }
 
 .retry-button:hover {
-  background-color: #4a4a4a;
+  background-color: var(--surface-sunken);
 }
 </style>

@@ -859,7 +859,7 @@ const getSelectedLabel = () => {
 .form-group label {
   display: block;
   margin-bottom: 6px;
-  color: #f2f2f2;
+  color: var(--text-strong);
   font-weight: 500;
   font-size: 13px;
 }
@@ -881,7 +881,7 @@ const getSelectedLabel = () => {
 }
 
 .required-asterisk {
-  color: #ff6b6b;
+  color: var(--danger);
   margin-left: 4px;
 }
 
@@ -893,18 +893,18 @@ const getSelectedLabel = () => {
   height: 14px;
   margin-left: 6px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgb(var(--ink-rgb) / 0.3);
   font-size: 11px;
   line-height: 1;
   cursor: default;
-  color: rgba(242, 242, 242, 0.7);
+  color: rgb(var(--ink-rgb) / 0.7);
   background-color: transparent;
   transition: all 0.2s ease;
 }
 
 .help-icon:hover {
-  border-color: #a0c4ff;
-  color: #a0c4ff;
+  border-color: var(--info);
+  color: var(--info);
 }
 
 .form-input,
@@ -918,9 +918,9 @@ const getSelectedLabel = () => {
   width: 100%;
   padding: 9px 11px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background-color: rgba(10, 10, 10, 0.6);
-  color: #f2f2f2;
+  border: 1px solid rgb(var(--ink-rgb) / 0.14);
+  background-color: rgb(var(--scrim-rgb) / 0.6);
+  color: var(--text-strong);
   font-size: 13px;
   box-sizing: border-box;
   transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
@@ -930,9 +930,9 @@ const getSelectedLabel = () => {
   width: 100%;
   padding: 9px 11px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background-color: rgba(10, 10, 10, 0.6);
-  color: #f2f2f2;
+  border: 1px solid rgb(var(--ink-rgb) / 0.14);
+  background-color: rgb(var(--scrim-rgb) / 0.6);
+  color: var(--text-strong);
   font-size: 13px;
   box-sizing: border-box;
   min-height: 80px;
@@ -943,29 +943,29 @@ const getSelectedLabel = () => {
 
 .form-textarea:focus {
   outline: none;
-  border-color: #a0c4ff;
-  background-color: rgba(15, 15, 15, 0.85);
-  box-shadow: 0 0 0 1px rgba(160, 196, 255, 0.5);
+  border-color: var(--info);
+  background-color: rgb(var(--scrim-rgb) / 0.85);
+  box-shadow: 0 0 0 1px rgb(var(--info-rgb) / 0.5);
 }
 
 .form-input:focus {
   outline: none;
-  border-color: #a0c4ff;
-  background-color: rgba(15, 15, 15, 0.85);
-  box-shadow: 0 0 0 1px rgba(160, 196, 255, 0.5);
+  border-color: var(--info);
+  background-color: rgb(var(--scrim-rgb) / 0.85);
+  box-shadow: 0 0 0 1px rgb(var(--info-rgb) / 0.5);
 }
 
 .form-input::placeholder {
-  color: rgba(255, 255, 255, 0.35);
+  color: rgb(var(--ink-rgb) / 0.35);
 }
 
 .form-select {
   width: 100%;
   padding: 9px 11px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background-color: rgba(10, 10, 10, 0.6);
-  color: #f2f2f2;
+  border: 1px solid rgb(var(--ink-rgb) / 0.14);
+  background-color: rgb(var(--scrim-rgb) / 0.6);
+  color: var(--text-strong);
   font-size: 13px;
   box-sizing: border-box;
   cursor: pointer;
@@ -974,8 +974,8 @@ const getSelectedLabel = () => {
 
 .form-select:focus {
   outline: none;
-  border-color: #a0c4ff;
-  background-color: rgba(15, 15, 15, 0.85);
+  border-color: var(--info);
+  background-color: rgb(var(--scrim-rgb) / 0.85);
 }
 
 /* Switch Styles */
@@ -1011,10 +1011,10 @@ const getSelectedLabel = () => {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(255, 255, 255, 0.14);
+  background-color: rgb(var(--ink-rgb) / 0.14);
   transition: .4s;
   border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgb(var(--ink-rgb) / 0.14);
 }
 
 .switch-slider:before {
@@ -1030,12 +1030,12 @@ const getSelectedLabel = () => {
 }
 
 input:checked + .switch-slider {
-  background-color: #a0c4ff;
-  border-color: #4facfe;
+  background-color: var(--info);
+  border-color: var(--info);
 }
 
 input:focus + .switch-slider {
-  box-shadow: 0 0 1px #4facfe;
+  box-shadow: 0 0 1px var(--info);
 }
 
 input:checked + .switch-slider:before {
@@ -1043,8 +1043,8 @@ input:checked + .switch-slider:before {
 }
 
 .form-select option {
-  background-color: #252525;
-  color: #f2f2f2;
+  background-color: var(--surface-base);
+  color: var(--text-strong);
 }
 
 .multi-select-options {
@@ -1059,17 +1059,17 @@ input:checked + .switch-slider:before {
   gap: 6px;
   padding: 6px 10px;
   border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgb(var(--ink-rgb) / 0.04);
+  border: 1px solid rgb(var(--ink-rgb) / 0.14);
   font-size: 12px;
-  color: rgba(242, 242, 242, 0.9);
+  color: rgb(var(--ink-rgb) / 0.9);
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .multi-select-option:hover {
-  background-color: rgba(255, 255, 255, 0.08);
-  border-color: rgba(160, 196, 255, 0.6);
+  background-color: rgb(var(--ink-rgb) / 0.08);
+  border-color: rgb(var(--info-rgb) / 0.6);
 }
 
 .option-label {
@@ -1084,14 +1084,14 @@ input:checked + .switch-slider:before {
 }
 
 .input-readonly {
-  background-color: rgba(255, 255, 255, 0.05); /* Slightly lighter background to indicate disabled-ish but readable */
-  border-color: rgba(255, 255, 255, 0.05);
+  background-color: rgb(var(--ink-rgb) / 0.05); /* Slightly lighter background to indicate disabled-ish but readable */
+  border-color: rgb(var(--ink-rgb) / 0.05);
   cursor: text; /* Allow text selection */
-  color: rgba(242, 242, 242, 0.6);
+  color: rgb(var(--ink-rgb) / 0.6);
 }
 
 .input-readonly:focus {
-  border-color: rgba(255, 255, 255, 0.05);
+  border-color: rgb(var(--ink-rgb) / 0.05);
   box-shadow: none;
 }
 
@@ -1111,13 +1111,13 @@ input:checked + .switch-slider:before {
 
 .var-separator {
   font-size: 12px;
-  color: #858585;
+  color: var(--text-muted);
   margin: 0 5px;
 }
 
 .var-value {
   flex: 1;
-  color: #d2d2d2;
+  color: var(--text-strong);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1127,7 +1127,7 @@ input:checked + .switch-slider:before {
 .delete-var-button {
   background: transparent;
   border: none;
-  color: #999;
+  color: var(--text-secondary);
   font-size: 20px;
   cursor: pointer;
   padding: 0;
@@ -1142,7 +1142,7 @@ input:checked + .switch-slider:before {
 }
 
 .delete-var-button:hover {
-  color: #ff6b6b;
+  color: var(--danger);
 }
 
 /* List items styles */
@@ -1165,10 +1165,10 @@ input:checked + .switch-slider:before {
   justify-content: space-between;
   max-width: 420px;
   padding: 7px 12px;
-  background-color: rgba(90, 90, 90, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: var(--surface-strong);
+  border: 1px solid rgb(var(--ink-rgb) / 0.14);
   border-radius: 10px;
-  color: #f2f2f2;
+  color: var(--text-strong);
   cursor: pointer;
   transition: all 0.2s ease;
   font-size: 13px;
@@ -1177,8 +1177,8 @@ input:checked + .switch-slider:before {
 
 .var-item:hover,
 .list-item:hover {
-  background-color: rgba(110, 110, 110, 0.95);
-  border-color: rgba(160, 196, 255, 0.7);
+  background-color: var(--surface-strong);
+  border-color: rgb(var(--info-rgb) / 0.7);
 }
 
 .item-value {
@@ -1188,7 +1188,7 @@ input:checked + .switch-slider:before {
 .delete-item-button {
   background: transparent;
   border: none;
-  color: #999;
+  color: var(--text-secondary);
   font-size: 20px;
   cursor: pointer;
   padding: 0;
@@ -1203,7 +1203,7 @@ input:checked + .switch-slider:before {
 }
 
 .delete-item-button:hover {
-  color: #ff6b6b;
+  color: var(--danger);
 }
 
 .child-node-container {
@@ -1222,7 +1222,7 @@ input:checked + .switch-slider:before {
 .clear-child-button {
   background: transparent;
   border: none;
-  color: #999;
+  color: var(--text-secondary);
   font-size: 18px;
   cursor: pointer;
   padding: 0;
@@ -1236,7 +1236,7 @@ input:checked + .switch-slider:before {
 }
 
 .clear-child-button:hover {
-  color: #ff6b6b;
+  color: var(--danger);
 }
 
 .add-child-button,
@@ -1248,9 +1248,9 @@ input:checked + .switch-slider:before {
   gap: 8px;
   padding: 6px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background-color: rgba(255, 255, 255, 0.14);
-  color: rgba(242, 242, 242, 0.9);
+  border: 1px solid rgb(var(--ink-rgb) / 0.16);
+  background-color: rgb(var(--ink-rgb) / 0.14);
+  color: rgb(var(--ink-rgb) / 0.9);
   cursor: pointer;
   font-size: 13px;
   transition: all 0.2s ease;
@@ -1259,7 +1259,7 @@ input:checked + .switch-slider:before {
 .add-child-button:hover,
 .add-list-button:hover,
 .add-var-button:hover {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: rgb(var(--ink-rgb) / 0.08);
 }
 
 .add-child-button .plus-icon,
@@ -1280,9 +1280,9 @@ input:checked + .switch-slider:before {
 .add-child-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-  border-color: rgba(255, 255, 255, 0.1);
-  background-color: rgba(74, 74, 74, 0.8);
-  color: rgba(200, 200, 200, 0.7);
+  border-color: rgb(var(--ink-rgb) / 0.1);
+  background-color: var(--surface-strong);
+  color: rgb(var(--ink-rgb) / 0.62);
 }
 
 .child-node-list {
@@ -1296,10 +1296,10 @@ input:checked + .switch-slider:before {
   align-items: center;
   justify-content: space-between;
   padding: 9px 14px;
-  background-color: rgba(90, 90, 90, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: var(--surface-strong);
+  border: 1px solid rgb(var(--ink-rgb) / 0.14);
   border-radius: 10px;
-  color: #f2f2f2;
+  color: var(--text-strong);
   font-size: 13px;
   gap: 12px;
   cursor: pointer;
@@ -1307,8 +1307,8 @@ input:checked + .switch-slider:before {
 }
 
 .child-node-item:hover {
-  background-color: rgba(110, 110, 110, 0.95);
-  border-color: rgba(160, 196, 255, 0.7);
+  background-color: var(--surface-strong);
+  border-color: rgb(var(--info-rgb) / 0.7);
 }
 
 .child-node-name {
@@ -1329,10 +1329,10 @@ input:checked + .switch-slider:before {
 .child-node-summary {
   padding: 6px 12px;
   margin-left: 0;
-  background-color: rgba(60, 60, 60, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: var(--surface-strong);
+  border: 1px solid rgb(var(--ink-rgb) / 0.08);
   border-radius: 8px;
-  color: rgba(200, 200, 200, 0.85);
+  color: rgb(var(--ink-rgb) / 0.7);
   font-size: 12px;
   line-height: 1.4;
   word-wrap: break-word;
@@ -1352,26 +1352,26 @@ input:checked + .switch-slider:before {
 }
 
 .edit-child-button {
-  background-color: rgba(117, 117, 117, 0.95);
-  color: #f2f2f2;
+  background-color: rgb(var(--ink-rgb) / 0.55);
+  color: var(--text-strong);
 }
 
 .edit-child-button:hover {
-  background-color: rgba(136, 136, 136, 0.98);
+  background-color: rgb(var(--ink-rgb) / 0.45);
 }
 
 .delete-child-button {
-  background-color: rgba(90, 90, 90, 0.9);
-  color: #f2f2f2;
+  background-color: var(--surface-strong);
+  color: var(--text-strong);
 }
 
 .delete-child-button:hover {
-  background-color: rgba(110, 110, 110, 0.95);
+  background-color: var(--surface-strong);
 }
 
 .child-node-hint {
   padding: 6px 8px;
-  color: rgba(189, 189, 189, 0.9);
+  color: rgb(var(--ink-rgb) / 0.55);
   font-size: 12px;
 }
 
@@ -1398,7 +1398,7 @@ input:checked + .switch-slider:before {
 }
 
 .delete-item-button:hover {
-  color: #ff6b6b;
+  color: var(--danger);
 }
 
 .child-node-container {
@@ -1417,7 +1417,7 @@ input:checked + .switch-slider:before {
 .clear-child-button {
   background: transparent;
   border: none;
-  color: #999;
+  color: var(--text-secondary);
   font-size: 18px;
   cursor: pointer;
   padding: 0;
@@ -1431,7 +1431,7 @@ input:checked + .switch-slider:before {
 }
 
 .clear-child-button:hover {
-  color: #ff6b6b;
+  color: var(--danger);
 }
 
 .add-child-button,
@@ -1443,9 +1443,9 @@ input:checked + .switch-slider:before {
   gap: 8px;
   padding: 6px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background-color: rgba(255, 255, 255, 0.14);
-  color: rgba(242, 242, 242, 0.9);
+  border: 1px solid rgb(var(--ink-rgb) / 0.16);
+  background-color: rgb(var(--ink-rgb) / 0.14);
+  color: rgb(var(--ink-rgb) / 0.9);
   cursor: pointer;
   font-size: 13px;
   transition: all 0.2s ease;
@@ -1454,7 +1454,7 @@ input:checked + .switch-slider:before {
 .add-child-button:hover,
 .add-list-button:hover,
 .add-var-button:hover {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: rgb(var(--ink-rgb) / 0.08);
 }
 
 .add-child-button .plus-icon,
@@ -1475,9 +1475,9 @@ input:checked + .switch-slider:before {
 .add-child-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-  border-color: rgba(255, 255, 255, 0.1);
-  background-color: rgba(74, 74, 74, 0.8);
-  color: rgba(200, 200, 200, 0.7);
+  border-color: rgb(var(--ink-rgb) / 0.1);
+  background-color: var(--surface-strong);
+  color: rgb(var(--ink-rgb) / 0.62);
 }
 
 .child-node-list {
@@ -1491,10 +1491,10 @@ input:checked + .switch-slider:before {
   align-items: center;
   justify-content: space-between;
   padding: 9px 14px;
-  background-color: rgba(90, 90, 90, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: var(--surface-strong);
+  border: 1px solid rgb(var(--ink-rgb) / 0.14);
   border-radius: 10px;
-  color: #f2f2f2;
+  color: var(--text-strong);
   font-size: 13px;
   gap: 12px;
   cursor: pointer;
@@ -1502,8 +1502,8 @@ input:checked + .switch-slider:before {
 }
 
 .child-node-item:hover {
-  background-color: rgba(110, 110, 110, 0.95);
-  border-color: rgba(160, 196, 255, 0.7);
+  background-color: var(--surface-strong);
+  border-color: rgb(var(--info-rgb) / 0.7);
 }
 
 .child-node-name {
@@ -1524,10 +1524,10 @@ input:checked + .switch-slider:before {
 .child-node-summary {
   padding: 6px 12px;
   margin-left: 0;
-  background-color: rgba(60, 60, 60, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: var(--surface-strong);
+  border: 1px solid rgb(var(--ink-rgb) / 0.08);
   border-radius: 8px;
-  color: rgba(200, 200, 200, 0.85);
+  color: rgb(var(--ink-rgb) / 0.7);
   font-size: 12px;
   line-height: 1.4;
   word-wrap: break-word;
@@ -1547,26 +1547,26 @@ input:checked + .switch-slider:before {
 }
 
 .edit-child-button {
-  background-color: rgba(117, 117, 117, 0.95);
-  color: #f2f2f2;
+  background-color: rgb(var(--ink-rgb) / 0.55);
+  color: var(--text-strong);
 }
 
 .edit-child-button:hover {
-  background-color: rgba(136, 136, 136, 0.98);
+  background-color: rgb(var(--ink-rgb) / 0.45);
 }
 
 .delete-child-button {
-  background-color: rgba(90, 90, 90, 0.9);
-  color: #f2f2f2;
+  background-color: var(--surface-strong);
+  color: var(--text-strong);
 }
 
 .delete-child-button:hover {
-  background-color: rgba(110, 110, 110, 0.95);
+  background-color: var(--surface-strong);
 }
 
 .child-node-hint {
   padding: 6px 8px;
-  color: rgba(189, 189, 189, 0.9);
+  color: rgb(var(--ink-rgb) / 0.55);
   font-size: 12px;
 }
 
@@ -1591,7 +1591,7 @@ input:checked + .switch-slider:before {
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  color: rgba(242, 242, 242, 0.7);
+  color: rgb(var(--ink-rgb) / 0.7);
   font-size: 12px;
   pointer-events: none;
   transition: transform 0.2s ease;
@@ -1607,34 +1607,34 @@ input:checked + .switch-slider:before {
   max-height: 200px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background-color: #1e1e1e;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: var(--surface-base);
+  border: 1px solid rgb(var(--ink-rgb) / 0.2);
   border-radius: 8px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 10px 30px rgb(var(--shadow-rgb) / 0.8);
   box-sizing: border-box;
 }
 
 :global(.custom-select-option) {
   padding: 10px 14px;
   cursor: pointer;
-  color: #f2f2f2;
+  color: var(--text-strong);
   font-size: 13px;
   transition: background-color 0.2s ease;
 }
 
 :global(.custom-select-option:hover) {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgb(var(--ink-rgb) / 0.1);
 }
 
 :global(.custom-select-option.option-selected) {
-  background-color: rgba(160, 196, 255, 0.2);
-  color: #a0c4ff;
+  background-color: rgb(var(--info-rgb) / 0.2);
+  color: var(--info);
   font-weight: 500;
 }
 
 :global(.custom-select-no-results) {
   padding: 10px 12px;
-  color: rgba(189, 189, 189, 0.7);
+  color: rgb(var(--ink-rgb) / 0.45);
   font-size: 12px;
   text-align: center;
   font-style: italic;
